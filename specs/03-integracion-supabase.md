@@ -1,6 +1,6 @@
 # SPEC 03 — Integración base con Supabase
 
-> **Estado:** Aprovado
+> **Estado:** Implementado
 > **Depende de:** ninguna
 > **Fecha:** 2026-11-28
 > **Objetivo:** Conectar la aplicación Next.js con el proyecto de Supabase (dependencias, variables de entorno, clientes, `proxy.ts` y ruta de salud) sin cambiar nada visible en la interfaz.
