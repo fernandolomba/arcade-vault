@@ -40,6 +40,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# claude code (local hooks)
+.claude/settings.local.json
+.claude/hooks/.last-sound
+
 # playwright
 .playwright-screenshots/*
 !.playwright-screenshots/.gitkeep

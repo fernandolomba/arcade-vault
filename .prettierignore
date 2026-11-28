@@ -1,0 +1,8 @@
+# Prototipos y material de referencia, no forman parte de la app.
+references/
+
+# Configuracion y skills de agentes (contenido de terceros).
+.claude/
+.agents/
+
+package-lock.json
