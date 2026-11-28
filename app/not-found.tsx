@@ -19,7 +19,7 @@ export default function NotFound() {
         Ese cartucho no existe en el Vault. Vuelve a la biblioteca y elige otro
         juego.
       </p>
-      <Link href="/" className="btn lg">
+      <Link href="/biblioteca" className="btn lg">
         VOLVER AL VAULT
       </Link>
     </div>

@@ -16,12 +16,12 @@ export function AuthForm() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     login({ name: toUserName(user) });
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   const guest = () => {
     logout();
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   return (
