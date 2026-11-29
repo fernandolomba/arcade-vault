@@ -16,40 +16,34 @@ export type Database = {
     Tables: {
       games: {
         Row: {
-          best: number;
           category: string;
           color: string;
           cover: string;
           created_at: string;
           id: string;
           long_description: string;
-          plays: string;
           short_description: string;
           sort_order: number;
           title: string;
         };
         Insert: {
-          best: number;
           category: string;
           color: string;
           cover: string;
           created_at?: string;
           id: string;
           long_description: string;
-          plays: string;
           short_description: string;
           sort_order: number;
           title: string;
         };
         Update: {
-          best?: number;
           category?: string;
           color?: string;
           cover?: string;
           created_at?: string;
           id?: string;
           long_description?: string;
-          plays?: string;
           short_description?: string;
           sort_order?: number;
           title?: string;
