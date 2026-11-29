@@ -1,6 +1,6 @@
 # SPEC 09 — Juego real: SERPENTINA (Snake)
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 04, SPEC 05, SPEC 06, SPEC 07, SPEC 08
 > **Fecha:** 2026-11-29
 > **Objetivo:** Portar `references/started-games/05-snake/` a TypeScript y hacerlo jugable en `/juegos/serpentina/jugar`, integrado con la plataforma.
