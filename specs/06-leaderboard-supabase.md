@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard real con Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 03, SPEC 05
 > **Fecha:** 2026-11-29
 > **Objetivo:** Guardar las puntuaciones en Supabase y mostrar con ellas los rankings y estadísticas del salón, el detalle, la biblioteca y la home.
