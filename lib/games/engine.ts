@@ -5,9 +5,12 @@ export interface GameStats {
   lines?: number; // ausente: la barra no muestra "Líneas"
 }
 
+export type GameResult = "lost" | "won";
+
 export interface GameEngineCallbacks {
   onStats: (stats: GameStats) => void;
-  onGameOver: (finalScore: number) => void;
+  // Sin `result`, la partida se ha perdido.
+  onGameOver: (finalScore: number, result?: GameResult) => void;
 }
 
 export interface GameEngine {

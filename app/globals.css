@@ -826,6 +826,13 @@ a { color: inherit; text-decoration: none; }
   text-shadow: 0 0 12px rgba(255,0,110,0.7);
   letter-spacing: 0.12em;
 }
+.modal h2.victory {
+  color: var(--green);
+  text-shadow: 0 0 12px rgba(0,255,136,0.7);
+  font-size: 18px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
 .modal .final {
   font-family: var(--pixel);
   font-size: 36px;

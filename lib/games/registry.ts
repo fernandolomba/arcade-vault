@@ -1,3 +1,4 @@
+import { createBloqueBusterEngine } from "./bloque-buster/engine";
 import { createCaidaEngine } from "./caida/engine";
 import type { GameEngineFactory, GameStats } from "./engine";
 import { createRocasEngine } from "./rocas/engine";
@@ -10,6 +11,11 @@ export interface GameDefinition {
 
 // Constantes del módulo: el reproductor compara estas referencias.
 const DEFINITIONS: Record<string, GameDefinition> = {
+  "bloque-buster": {
+    createEngine: createBloqueBusterEngine,
+    initialStats: { score: 0, lives: 3, level: 1 },
+    controls: "Mueve la paleta con las flechas izquierda y derecha.",
+  },
   caida: {
     createEngine: createCaidaEngine,
     initialStats: { score: 0, lines: 0, level: 1 },
