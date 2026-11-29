@@ -34,7 +34,8 @@ export function GameCanvas({
     if (!canvas) return;
     const engine = createEngine(canvas, {
       onStats: (stats) => callbacksRef.current.onStats(stats),
-      onGameOver: (score) => callbacksRef.current.onGameOver(score),
+      onGameOver: (score, result) =>
+        callbacksRef.current.onGameOver(score, result),
     });
     engineRef.current = engine;
     return () => {

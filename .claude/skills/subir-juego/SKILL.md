@@ -86,7 +86,7 @@ Normalmente hay que decidir:
 - Qué hacer con las puntuaciones simuladas que ya existan de ese id.
 - Qué queda fuera (sonido, táctil, extras del original).
 
-**No preguntes lo que ya está decidido** en las specs 04 a 06; está resumido en `plataforma.md`. Reabrirlo hace perder tiempo y produce juegos que se comportan distinto entre sí.
+**No preguntes lo que ya está decidido** (sección 7 de `plataforma.md`). Reabrirlo hace perder tiempo y produce juegos que se comportan distinto entre sí. Lo que se eligió para un juego concreto (quitar el ratón, el sonido o los sprites) no es una norma: pregúntalo y cita el precedente en la recomendación.
 
 Deja de preguntar cuando puedas decir, sin suponer nada, qué ficheros cambian, cuál es el primer y el último paso y cómo se comprueba que el juego está subido.
 

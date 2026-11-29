@@ -1,6 +1,6 @@
 # Cómo se conecta un juego a Arcade Vault
 
-Resumen de las specs 04 a 07. Los ficheros del proyecto mandan sobre este documento.
+Resumen de las specs 04 a 08. Los ficheros del proyecto mandan sobre este documento.
 
 ## Contenido
 
@@ -28,15 +28,18 @@ Resumen de las specs 04 a 07. Los ficheros del proyecto mandan sobre este docume
 
 La carpeta del motor usa el mismo id que el catálogo. `lib/games.ts` (tipos) convive con `lib/games/`; no se crea `lib/games/index.ts`.
 
-Dos modelos; conviene partir del que más se parezca al juego nuevo:
+Tres modelos; conviene partir del que más se parezca al juego nuevo:
 
-| | `lib/games/rocas/` | `lib/games/caida/` |
-| --- | --- | --- |
-| Tipo de juego | Físicas continuas, entidades | Rejilla, reglas por turnos de caída |
-| Ficheros | `entities`, `input`, `palette`, `engine` | `board`, `input`, `palette`, `engine` |
-| Entrada | Teclas mantenidas, leídas en cada frame | Cada `keydown`, con repeticiones, aplicado al recibirlo |
-| Final | Sigue una animación tras el final | El bucle se detiene y queda un fotograma |
-| Barra | Puntos, vidas, nivel | Puntos, líneas, nivel |
+| | `lib/games/rocas/` | `lib/games/caida/` | `lib/games/bloque-buster/` |
+| --- | --- | --- | --- |
+| Tipo de juego | Físicas continuas, entidades | Rejilla, reglas por turnos de caída | Pelota y paleta, niveles fijos, sin azar |
+| Ficheros | `entities`, `input`, `palette`, `engine` | `board`, `input`, `palette`, `engine` | `levels`, `state`, `input`, `palette`, `engine` |
+| Entrada | Teclas mantenidas, leídas en cada frame | Cada `keydown`, con repeticiones, aplicado al recibirlo | Teclas mantenidas, leídas en cada frame |
+| Reglas | Repartidas entre entidades y motor | Tablero aparte; el resto en el motor | `state.ts`, sin dibujo ni navegador |
+| Final | Sigue una animación tras el final | El bucle se detiene y queda un fotograma | Se detiene el bucle; se puede perder o ganar |
+| Barra | Puntos, vidas, nivel | Puntos, líneas, nivel | Puntos, vidas, nivel |
+
+Separar las reglas del dibujo, como `bloque-buster`, permite compararlas con el original aunque el port dibuje otra cosa.
 
 ## 2. Contrato del motor
 
@@ -50,7 +53,7 @@ Reglas que el motor debe cumplir:
 - Ningún módulo accede a `window` o `document` al importarse (el registro se importa también en el servidor).
 - Espacio de juego de 800×600 unidades. La resolución se ajusta a `devicePixelRatio` con `ResizeObserver` y se redibuja tras cambiar de tamaño.
 - `onStats` al empezar y solo cuando cambia algún valor.
-- `onGameOver` una sola vez por partida. **Antes** se llama a `onStats` con los valores finales: el reproductor ignora el argumento de `onGameOver`, y el modal y el guardado toman la puntuación de `onStats`.
+- `onGameOver(finalScore, result?)` una sola vez por partida. `result` es `"lost"` o `"won"` (`GameResult`); sin valor cuenta como derrota. **Antes** se llama a `onStats` con los valores finales: el reproductor usa `result` para el título del modal, pero ignora `finalScore`, y el modal y el guardado toman la puntuación de `onStats`.
 - El final puede producirse en un frame o dentro de una pulsación; en ambos casos se respeta ese orden.
 - Si tras el final no hay animación, se detiene el bucle, `resume` no lo reinicia y un cambio de tamaño redibuja el último fotograma.
 - `resume` no acumula el tiempo en pausa. El bucle limita `dt` para no dar saltos.
@@ -70,7 +73,7 @@ No se reimplementa en el motor:
 - Etiqueta "TECLADO" en el detalle de todo juego registrado.
 - Pantalla 4:3 ajustada al alto de la ventana (`.crt:has(.has-engine)` en `app/globals.css`).
 - Pausa con el botón, con `P` o `Escape` y automática al ocultar la pestaña.
-- Botón FIN y modal "FIN DEL JUEGO" (al terminar la partida sola, el motor no se pausa y la animación final sigue).
+- Botón FIN y modal de final: "FIN DEL JUEGO", o "¡COMPLETASTE EL JUEGO!" si el motor avisa de `"won"`. El botón FIN siempre muestra el primero. Al terminar la partida sola, el motor no se pausa y la animación final sigue.
 - "JUGAR DE NUEVO": remonta el canvas y crea un motor nuevo.
 - Reinicio al salir y volver a la ruta (Next conserva el estado con `cacheComponents`).
 - Guardado de la puntuación y rankings.
@@ -81,7 +84,7 @@ Los juegos sin motor muestran una maqueta con puntuación simulada, que debe seg
 
 Tabla `public.games`; la lee `lib/games-data.ts`. `lib/games.ts` ya no contiene juegos.
 
-- **Reutilizar la entrada equivalente** si existe, como se hizo con `rocas` para Asteroids. Por ejemplo, un juego de piezas que caen es `caida` y uno de romper bloques es `bloque-buster`. Así no hay duplicados ni cambian las URL.
+- **Reutilizar la entrada equivalente** si existe y aún no tiene motor, como se hizo con `rocas` (Asteroids), `caida` (Tetris) y `bloque-buster` (Arkanoid). Así no hay duplicados ni cambian las URL.
 - **Si no existe**, insertar una fila: `id` en kebab-case, textos, `category` (`ARCADE`, `PUZZLE`, `SHOOTER`, `VERSUS`), `color` (`cyan`, `magenta`, `yellow`, `green`), `sort_order` único y `cover`. La clase `cover` debe existir en `app/globals.css` antes de aplicar la migración.
 - Todo cambio va en una migración, aplicada con el MCP de Supabase. El fichero usa la versión que muestre la lista de migraciones. Si cambia el esquema, se regenera `lib/supabase/database.types.ts`.
 - La base de datos es compartida con `main`. Una migración que borre o renombre algo se aplica **después** de fusionar la rama.
@@ -93,6 +96,7 @@ Tabla `public.games`; la lee `lib/games-data.ts`. `lib/games.ts` ya no contiene 
 Automáticas para cualquier juego del catálogo: `app/actions/scores.ts`, `lib/scores.ts`, `lib/scores-data.ts`, tabla `scores` y vista `game_stats`.
 
 - Puntos enteros entre 0 y 10.000.000. Comprobar que el juego no puede salirse.
+- Si el juego tiene una puntuación máxima alcanzable (en `bloque-buster`, 2.080), quienes lo completen empatarán. Avisarlo en la spec.
 - Si el juego usaba la maqueta, puede haber **marcas simuladas** con su id. Borrarlas es un paso que requiere confirmación explícita; los roles públicos no pueden hacerlo.
 
 ## 6. Huecos a revisar
@@ -102,13 +106,14 @@ Automáticas para cualquier juego del catálogo: `app/actions/scores.ts`, `lib/s
 | Barra | `score` y `level` son obligatorios; `lives` y `lines`, opcionales. Otro contador (tiempo, longitud, récord) o un juego sin niveles necesita ampliar el contrato y el reproductor. No hay contadores genéricos |
 | Teclado | Cada juego tiene su `input.ts`. Comprobar qué teclas usa y si actúa por pulsación (con la **repetición al mantener**, de la que dependen muchos originales) o por tecla mantenida |
 | Teclas reservadas | `P` y `Escape` son de la plataforma; el motor no las usa |
-| Ratón o táctil | Sin soporte. El detalle marca "TECLADO" a todo juego con motor y el aviso táctil dice que hace falta teclado |
-| Assets | Sin soporte. Irían en `public/games/<id>/`, con carga antes de arrancar y qué mostrar mientras tanto o si fallan |
+| Ratón o táctil | Sin soporte. El detalle marca "TECLADO" a todo juego con motor y el aviso táctil dice que hace falta teclado. En la spec 08 se quitó el ratón |
+| Assets | Sin soporte. Irían en `public/games/<id>/`, con carga antes de arrancar y qué mostrar mientras tanto o si fallan. En la spec 08 se sustituyeron los sprites por dibujo neón en el canvas |
 | Origen de los assets | Si proceden de terceros (por ejemplo, extraídos de un juego ajeno), avisar y preguntar si hay permiso para publicarlos |
-| Sonido | Sin soporte. Decidir silencio, bloqueo de reproducción automática y comportamiento en pausa y al salir |
+| Sonido | Sin soporte. Decidir silencio, bloqueo de reproducción automática y comportamiento en pausa y al salir. En la spec 08 se quitó |
 | Lienzo | `.crt-screen` es 4:3. Otras proporciones, paneles laterales o segundos canvas (siguiente pieza) se dibujan dentro de un único canvas de 800×600 |
 | DOM del original | HUD, overlays, botones, selector de tema y `localStorage` se eliminan o se sustituyen |
-| Final de partida | "Victoria" o "último nivel" deben acabar en el modal, o necesitan algo que hoy no existe |
+| Menús propios | La pausa de la plataforma no admite opciones (selector de nivel, dificultad). Mirar si permiten puntuar con ventaja; el selector de la spec 08 dejaba repetir niveles y se quitó |
+| Final de partida | La derrota y la victoria ya tienen modal. Es un hueco cualquier otro desenlace (empate, dos jugadores, tiempo agotado con mensaje propio) |
 | Móvil | A 375 px la pantalla mide unos 295×221; un juego vertical queda muy pequeño |
 | Colores | El tema tiene pocos tonos neón. `caida/palette.ts` añade violeta, azul y naranja; reutilizarlos antes de inventar otros |
 | Aleatoriedad y tiempo | `Math.random` y `performance.now` están permitidos dentro del motor, no al importar |
@@ -124,6 +129,7 @@ No se vuelven a preguntar:
 - Valores iniciales y texto de controles en el registro, no en la tabla `games`.
 - El motor ignora las teclas con `Ctrl`, `Meta` o `Alt`.
 - El modal de la plataforma es el único final de partida; sin "GAME OVER" en el canvas ni reinicio por tecla.
+- Un juego que se puede completar avisa con `"won"`; no se repiten niveles para evitar el final.
 - La partida empieza sola, sin pantalla de inicio.
 - Paleta neón del tema con brillo suave, diseñada con `/frontend-design`.
 - Cada puntuación guardada es una fila en `scores`.
@@ -135,14 +141,20 @@ No se vuelven a preguntar:
 
 Pasar a los criterios y riesgos de la spec lo que aplique.
 
-- **Paridad:** ejecutar en Node el original y el port con la misma semilla de `Math.random` y las mismas entradas, comparando frame a frame el estado, la puntuación y el dibujo. Es la forma de demostrar "jugabilidad idéntica". Se hace fuera del repositorio y **antes** de cambiar la paleta, quitando de una copia del original lo que el port elimina. La spec dice qué se normaliza: `dt` con el mismo límite en ambos, mismo `performance.now` inicial y, si el lienzo se recompone, coordenadas relativas a cada zona.
+- **Paridad:** ejecutar en Node el original y el port con la misma semilla de `Math.random` y las mismas entradas, comparando frame a frame el estado, la puntuación y el dibujo. Es la forma de demostrar "jugabilidad idéntica". Se hace fuera del repositorio y **antes** de cambiar la paleta, quitando de una copia del original lo que el port elimina. La spec dice qué se normaliza: `dt` con el mismo límite en ambos, mismo `performance.now` inicial y, si el lienzo se recompone, coordenadas relativas a cada zona. Si el port dibuja otra cosa (sin los sprites), se compara el estado y no el dibujo.
+- En un juego sin azar, variar `dt` entre partidas y hacer que el jugador automático apunte con error y falle a veces.
+- Si se puede ganar y el jugador no controla bien la trayectoria, comprobar con `dt` constante (de 30 a 240 Hz) que la victoria es alcanzable.
+- El motor se puede probar en Node con un canvas simulado: orden de `onStats` y `onGameOver`, pausa, límite de `dt` y `destroy`.
 - `npx tsc --noEmit`, `npm run lint` y `npm run build`, también con las variables de Supabase vacías. Ya existían un aviso de lint en `demos/Demo.tsx` y dos mensajes `Unexpected cache miss` en el build sin configuración.
-- Navegador a 375, 768 y 1280 px. `body` oculta el scroll horizontal: medir el ancho de los elementos, no solo el de la página.
+- Navegador a 375, 768 y 1280 px. `body` oculta el scroll horizontal: medir el ancho de los elementos, no solo el de la página. El menú lateral cerrado queda fuera del ancho a propósito.
+- A 375 px, el botón "GUARDAR PUNTUACIÓN" ya se salía del modal en todos los juegos (visto en la spec 08; comprobar si sigue).
 - Consola sin errores. `next dev` en frío sin bucles de recarga (`AbortSignal.timeout()` en lecturas cacheadas los provoca).
 - Salir y volver al juego tres veces: un solo bucle, la misma velocidad y una pulsación, una acción.
 - A 1280×800, sin desplazar la página, se ven la barra de la partida y la pantalla entera.
 - En la comparación, un jugador aleatorio apenas avanza: escribir uno que juegue con criterio y, si hace falta, una semilla que evite las piezas difíciles, para llegar a niveles altos y a las mecánicas raras. Anotar lo que no se alcance.
 - En el navegador se puede leer el estado del canvas con `getImageData` y comprobar con un espía de `fillText` que no hay textos de más. Probar rotaciones o movimientos con un elemento que no sea simétrico.
-- Puntuaciones de prueba con un prefijo reconocible (`QA`) y borradas al terminar.
+- Para llegar al final en el navegador, un jugador automático que lea el canvas y el reloj simulado de Playwright (`page.clock`). Una partida larga tarda varios minutos.
+- `page.clock` sustituye `requestAnimationFrame`: para contar bucles, o para comprobar que las vistas se actualizan sin recargar, usar una página con el reloj real.
+- Puntuaciones de prueba con un prefijo reconocible (`QA`) y borradas al terminar. El borrado pide una confirmación que caduca; si caduca, repetir la llamada.
 - Capturas en `.playwright-screenshots/`.
 - Cerrar los servidores. En Windows pueden quedar procesos `next` huérfanos; arrancarlos con `exec node node_modules/next/dist/bin/next ...` permite detenerlos.

@@ -39,6 +39,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [stopped, setStopped] = useState(false); // partida cortada con FIN
+  const [won, setWon] = useState(false);
   const [typedName, setTypedName] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   // Cambia con cada guardado y con cada reinicio: una respuesta que llegue
@@ -52,6 +53,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const name = typedName ?? user?.name ?? "INVITADO";
   const saving = saveState === "saving";
   const hasName = normalizePlayerName(name) !== "";
+  const overTitle = won ? "¡COMPLETASTE EL JUEGO!" : "FIN DEL JUEGO";
   const saveError =
     saveState === "invalid" || saveState === "unavailable"
       ? SAVE_ERRORS[saveState]
@@ -73,6 +75,7 @@ export function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setStopped(false);
+    setWon(false);
     saveAttempt.current.id++;
     setSaveState("idle");
   };
@@ -88,6 +91,7 @@ export function GamePlayer({ game }: { game: Game }) {
       setPaused(false);
       setOver(false);
       setStopped(false);
+      setWon(false);
       attempts.id++;
       setSaveState("idle");
     };
@@ -208,7 +212,10 @@ export function GamePlayer({ game }: { game: Game }) {
               paused={paused || stopped}
               label={`Partida de ${game.title}`}
               onStats={setStats}
-              onGameOver={() => setOver(true)}
+              onGameOver={(_, result) => {
+                setWon(result === "won");
+                setOver(true);
+              }}
             />
           ) : (
             <div className="game-arena">
@@ -256,9 +263,9 @@ export function GamePlayer({ game }: { game: Game }) {
             className="modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Fin del juego"
+            aria-label={won ? "Juego completado" : "Fin del juego"}
           >
-            <h2>FIN DEL JUEGO</h2>
+            <h2 className={won ? "victory" : undefined}>{overTitle}</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{fmt(score)}</div>
             {saveState === "saved" ? (
