@@ -1,6 +1,6 @@
 # SPEC 07 — Juego real: CAÍDA (Tetris)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04, SPEC 05, SPEC 06
 > **Fecha:** 2026-11-29
 > **Objetivo:** Portar `references/started-games/03-tetris/` a TypeScript y hacerlo jugable en `/juegos/caida/jugar`, integrado con la plataforma.
