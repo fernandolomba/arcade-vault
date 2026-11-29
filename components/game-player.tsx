@@ -1,19 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
+import { saveScore, type SaveScoreResult } from "@/app/actions/scores";
 import { GameCanvas } from "@/components/game-canvas";
 import { useSession } from "@/components/session-provider";
 import type { Game } from "@/lib/games";
 import type { GameStats } from "@/lib/games/engine";
 import { getEngine } from "@/lib/games/registry";
+import { MAX_NAME_LENGTH, normalizePlayerName } from "@/lib/scores";
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
 const INITIAL_STATS: GameStats = { score: 0, lives: 3, level: 1 };
 
+type SaveState = "idle" | "saving" | "saved" | "invalid" | "unavailable";
+
+const SAVE_ERRORS = {
+  invalid: "La puntuación no es válida. Revisa tus iniciales y reintenta.",
+  unavailable: "No se pudo guardar. Revisa tu conexión y reintenta.",
+};
+
 export function GamePlayer({ game }: { game: Game }) {
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
   // Sin motor, el juego es una maqueta con puntuación simulada.
   const engine = getEngine(game.id);
   const [simScore, setSimScore] = useState(0);
@@ -23,12 +38,21 @@ export function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [stopped, setStopped] = useState(false); // partida cortada con FIN
   const [typedName, setTypedName] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  // Cambia con cada guardado y con cada reinicio: una respuesta que llegue
+  // tarde no toca el modal de la partida siguiente.
+  const saveAttempt = useRef({ id: 0 });
 
   const score = engine ? stats.score : simScore;
   const lives = engine ? stats.lives : 3;
   const level = engine ? stats.level : 1 + Math.floor(simScore / 2500);
   const name = typedName ?? user?.name ?? "INVITADO";
+  const saving = saveState === "saving";
+  const hasName = normalizePlayerName(name) !== "";
+  const saveError =
+    saveState === "invalid" || saveState === "unavailable"
+      ? SAVE_ERRORS[saveState]
+      : null;
 
   useEffect(() => {
     if (engine || over || paused) return;
@@ -46,7 +70,8 @@ export function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setStopped(false);
-    setSaved(false);
+    saveAttempt.current.id++;
+    setSaveState("idle");
   };
 
   // Next conserva el estado de las rutas ocultas: al salir de un juego con
@@ -54,13 +79,15 @@ export function GamePlayer({ game }: { game: Game }) {
   const hasEngine = Boolean(engine);
   useLayoutEffect(() => {
     if (!hasEngine) return;
+    const attempts = saveAttempt.current;
     return () => {
       setStats(INITIAL_STATS);
       setRun((r) => r + 1);
       setPaused(false);
       setOver(false);
       setStopped(false);
-      setSaved(false);
+      attempts.id++;
+      setSaveState("idle");
     };
   }, [hasEngine]);
 
@@ -86,6 +113,19 @@ export function GamePlayer({ game }: { game: Game }) {
   // Sin esto, Espacio volvería a activar el botón en vez de disparar.
   const releaseFocus = (e: MouseEvent<HTMLButtonElement>) => {
     if (engine) e.currentTarget.blur();
+  };
+
+  const handleSave = async () => {
+    const attempt = ++saveAttempt.current.id;
+    setSaveState("saving");
+    let result: SaveScoreResult;
+    try {
+      result = await saveScore({ gameId: game.id, score, name });
+    } catch {
+      result = { ok: false, error: "unavailable" }; // sin red
+    }
+    if (attempt !== saveAttempt.current.id) return;
+    setSaveState(result.ok ? "saved" : result.error);
   };
 
   return (
@@ -210,29 +250,46 @@ export function GamePlayer({ game }: { game: Game }) {
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{fmt(score)}</div>
-            {!saved ? (
-              <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setTypedName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                  aria-label="Tus iniciales"
-                />
-                <button
-                  type="button"
-                  className="btn yellow"
-                  onClick={() => {
-                    saveScore({ game: game.id, score, name });
-                    setSaved(true);
-                  }}
-                >
-                  GUARDAR PUNTUACIÓN
-                </button>
+            {saveState === "saved" ? (
+              <div className="toast-saved" role="status">
+                ▸ PUNTUACIÓN GUARDADA_
               </div>
             ) : (
-              <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
+              <>
+                <div className="input-row">
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setTypedName(
+                        Array.from(e.target.value.toUpperCase())
+                          .slice(0, MAX_NAME_LENGTH)
+                          .join(""),
+                      )
+                    }
+                    disabled={saving}
+                    placeholder="TUS INICIALES"
+                    aria-label="Tus iniciales"
+                  />
+                  <button
+                    type="button"
+                    className="btn yellow"
+                    disabled={saving || !hasName}
+                    onClick={handleSave}
+                  >
+                    {saving
+                      ? "GUARDANDO…"
+                      : saveError
+                        ? "REINTENTAR"
+                        : "GUARDAR PUNTUACIÓN"}
+                  </button>
+                </div>
+                <p
+                  className={"save-message" + (saveError ? " error" : "")}
+                  role="status"
+                >
+                  {!hasName ? "Escribe tus iniciales para guardar." : saveError}
+                </p>
+              </>
             )}
             <div className="actions">
               <button type="button" className="btn" onClick={restart}>

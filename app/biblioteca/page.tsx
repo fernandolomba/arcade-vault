@@ -4,6 +4,7 @@ import { Library } from "@/components/library";
 import { LoadingBlock } from "@/components/loading-block";
 import { UnavailableNotice } from "@/components/unavailable-notice";
 import { getGames } from "@/lib/games-data";
+import { getGameStats } from "@/lib/scores-data";
 
 export const metadata: Metadata = {
   title: "Biblioteca · Arcade Vault",
@@ -14,7 +15,9 @@ export const metadata: Metadata = {
 async function LibraryCatalog() {
   const games = await getGames();
   if (!games.ok) return <UnavailableNotice />;
-  return <Library games={games.data} />;
+  const stats = await getGameStats();
+  // Sin estadísticas, las tarjetas muestran "—" y el catálogo se ve igual.
+  return <Library games={games.data} stats={stats.ok ? stats.data : {}} />;
 }
 
 export default function LibraryPage() {
