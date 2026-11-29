@@ -645,6 +645,7 @@ a { color: inherit; text-decoration: none; }
 .hud-stat .v { font-family: var(--pixel); font-size: 16px; color: var(--cyan); text-shadow: 0 0 6px rgba(0,245,255,0.5); }
 .hud-stat.lives .v { color: var(--magenta); text-shadow: 0 0 6px rgba(255,0,110,0.5); }
 .hud-stat.level .v { color: var(--yellow); text-shadow: 0 0 6px rgba(245,255,0,0.5); }
+.hud-stat.lines .v { color: var(--green); text-shadow: 0 0 6px rgba(0,255,136,0.5); }
 .hud-actions { display: flex; gap: 10px; }
 
 .crt {
@@ -758,6 +759,13 @@ a { color: inherit; text-decoration: none; }
 .game-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .crt-screen.has-engine::before,
 .crt-screen.has-engine::after { z-index: 1; }
+/* La pantalla (4:3) cabe en el alto de la ventana junto a la barra de la
+   partida: 224px son la navegación, la barra y los márgenes; 48px, el marco.
+   En ventanas muy bajas no baja de 320px de ancho. */
+.crt:has(.has-engine) {
+  max-width: max(368px, calc((100svh - 224px) * 4 / 3 + 48px));
+  margin-inline: auto;
+}
 
 /* aviso de teclado: solo en dispositivos táctiles; informa sin bloquear */
 .keyboard-notice {
