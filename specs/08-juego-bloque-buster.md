@@ -1,6 +1,6 @@
 # SPEC 08 — Juego real: BLOQUE BUSTER (Arkanoid)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04, SPEC 05, SPEC 06, SPEC 07
 > **Fecha:** 2026-11-29
 > **Objetivo:** Portar `references/started-games/04-arkanoid/` a TypeScript y hacerlo jugable en `/juegos/bloque-buster/jugar`, integrado con la plataforma.
