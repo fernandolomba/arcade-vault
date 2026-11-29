@@ -1,39 +1,91 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
+import { GameCanvas } from "@/components/game-canvas";
 import { useSession } from "@/components/session-provider";
 import type { Game } from "@/lib/games";
+import type { GameStats } from "@/lib/games/engine";
+import { getEngine } from "@/lib/games/registry";
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
 
+const INITIAL_STATS: GameStats = { score: 0, lives: 3, level: 1 };
+
 export function GamePlayer({ game }: { game: Game }) {
   const { user, saveScore } = useSession();
-  const [score, setScore] = useState(0);
-  const [lives, setLives] = useState(3);
+  // Sin motor, el juego es una maqueta con puntuación simulada.
+  const engine = getEngine(game.id);
+  const [simScore, setSimScore] = useState(0);
+  const [stats, setStats] = useState(INITIAL_STATS);
+  const [run, setRun] = useState(0); // cada partida monta un motor nuevo
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
+  const [stopped, setStopped] = useState(false); // partida cortada con FIN
   const [typedName, setTypedName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  const level = 1 + Math.floor(score / 2500);
+  const score = engine ? stats.score : simScore;
+  const lives = engine ? stats.lives : 3;
+  const level = engine ? stats.level : 1 + Math.floor(simScore / 2500);
   const name = typedName ?? user?.name ?? "INVITADO";
 
   useEffect(() => {
-    if (over || paused) return;
+    if (engine || over || paused) return;
     const t = setInterval(
-      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
+      () => setSimScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [over, paused]);
+  }, [engine, over, paused]);
 
   const restart = () => {
-    setScore(0);
-    setLives(3);
+    setSimScore(0);
+    setStats(INITIAL_STATS);
+    setRun((r) => r + 1);
     setPaused(false);
     setOver(false);
+    setStopped(false);
     setSaved(false);
+  };
+
+  // Next conserva el estado de las rutas ocultas: al salir de un juego con
+  // motor se limpia, y al volver empieza una partida nueva.
+  const hasEngine = Boolean(engine);
+  useLayoutEffect(() => {
+    if (!hasEngine) return;
+    return () => {
+      setStats(INITIAL_STATS);
+      setRun((r) => r + 1);
+      setPaused(false);
+      setOver(false);
+      setStopped(false);
+      setSaved(false);
+    };
+  }, [hasEngine]);
+
+  useEffect(() => {
+    if (!hasEngine || over) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== "Escape" && e.key.toLowerCase() !== "p") return;
+      e.preventDefault();
+      setPaused((p) => !p);
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) setPaused(true);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [hasEngine, over]);
+
+  // Sin esto, Espacio volvería a activar el botón en vez de disparar.
+  const releaseFocus = (e: MouseEvent<HTMLButtonElement>) => {
+    if (engine) e.currentTarget.blur();
   };
 
   return (
@@ -63,14 +115,21 @@ export function GamePlayer({ game }: { game: Game }) {
           <button
             type="button"
             className="btn yellow"
-            onClick={() => setPaused((p) => !p)}
+            onClick={(e) => {
+              releaseFocus(e);
+              setPaused((p) => !p);
+            }}
           >
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button
             type="button"
             className="btn magenta"
-            onClick={() => setOver(true)}
+            onClick={(e) => {
+              releaseFocus(e);
+              setStopped(true);
+              setOver(true);
+            }}
           >
             FIN
           </button>
@@ -80,15 +139,35 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
+      {engine && (
+        <p className="keyboard-notice">
+          <strong>NECESITAS UN TECLADO</strong>
+          Gira con las flechas izquierda y derecha, avanza con la flecha arriba
+          y dispara con Espacio.
+        </p>
+      )}
+
       <div className="crt">
-        <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor"></div>
-            <div className="enemy e1"></div>
-            <div className="enemy e2"></div>
-            <div className="enemy e3"></div>
-            <div className="player-ship"></div>
-          </div>
+        <div className={"crt-screen" + (engine ? " has-engine" : "")}>
+          {engine ? (
+            <GameCanvas
+              key={run}
+              createEngine={engine}
+              // Al perder la última vida no se pausa: la explosión sigue.
+              paused={paused || stopped}
+              label={`Partida de ${game.title}`}
+              onStats={setStats}
+              onGameOver={() => setOver(true)}
+            />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor"></div>
+              <div className="enemy e1"></div>
+              <div className="enemy e2"></div>
+              <div className="enemy e3"></div>
+              <div className="player-ship"></div>
+            </div>
+          )}
           {paused && (
             <div
               className="crt-content"
@@ -122,7 +201,12 @@ export function GamePlayer({ game }: { game: Game }) {
 
       {over && (
         <div className="modal-bd">
-          <div className="modal" role="dialog" aria-modal="true" aria-label="Fin del juego">
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Fin del juego"
+          >
             <h2>FIN DEL JUEGO</h2>
             <div className="final-label">PUNTUACIÓN FINAL</div>
             <div className="final">{fmt(score)}</div>
