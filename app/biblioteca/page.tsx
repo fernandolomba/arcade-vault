@@ -1,10 +1,21 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Library } from "@/components/library";
+import { LoadingBlock } from "@/components/loading-block";
+import { UnavailableNotice } from "@/components/unavailable-notice";
+import { getGames } from "@/lib/games-data";
 
 export const metadata: Metadata = {
   title: "Biblioteca · Arcade Vault",
-  description: "Explora los juegos del Vault y compite por la puntuación más alta.",
+  description:
+    "Explora los juegos del Vault y compite por la puntuación más alta.",
 };
+
+async function LibraryCatalog() {
+  const games = await getGames();
+  if (!games.ok) return <UnavailableNotice />;
+  return <Library games={games.data} />;
+}
 
 export default function LibraryPage() {
   return (
@@ -15,7 +26,9 @@ export default function LibraryPage() {
           INSERTA UNA MONEDA PARA JUGAR <span className="blink">_</span>
         </div>
       </section>
-      <Library />
+      <Suspense fallback={<LoadingBlock label="CARGANDO CATÁLOGO" />}>
+        <LibraryCatalog />
+      </Suspense>
     </div>
   );
 }

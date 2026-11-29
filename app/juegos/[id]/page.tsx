@@ -1,28 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GAMES, getGame } from "@/lib/games";
+import { Suspense } from "react";
+import { LoadingBlock } from "@/components/loading-block";
+import { UnavailableNotice } from "@/components/unavailable-notice";
+import { getGame } from "@/lib/games-data";
 import { getEngine } from "@/lib/games/registry";
 import { seededScores } from "@/lib/scores";
-
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
-}
 
 export async function generateMetadata({
   params,
 }: PageProps<"/juegos/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const game = getGame(id);
-  if (!game) return {};
+  const result = await getGame(id);
+  if (!result.ok || !result.data) return {};
+  const game = result.data;
   return { title: `${game.title} · Arcade Vault`, description: game.short };
 }
 
-export default async function GameDetailPage({
+export default function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
+  return (
+    <Suspense fallback={<LoadingBlock minHeight={480} />}>
+      <GameDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function GameDetail({
   params,
-}: PageProps<"/juegos/[id]">) {
+}: Pick<PageProps<"/juegos/[id]">, "params">) {
   const { id } = await params;
-  const game = getGame(id);
+  const result = await getGame(id);
+  if (!result.ok) return <UnavailableNotice />;
+  const game = result.data;
   if (!game) notFound();
 
   const scores = seededScores(id.length * 17 + 3, 10);

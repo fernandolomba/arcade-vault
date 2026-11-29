@@ -2,11 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSession } from "@/components/session-provider";
 
+// En rutas con parámetros, como /juegos/[id], la dirección no se conoce al
+// prerenderizar: mientras tanto se muestra la barra sin enlace activo.
 export function Nav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<NavBar pathname="" />}>
+      <CurrentNavBar />
+    </Suspense>
+  );
+}
+
+function CurrentNavBar() {
+  return <NavBar pathname={usePathname()} />;
+}
+
+function NavBar({ pathname }: { pathname: string }) {
   const { user, logout } = useSession();
   const [open, setOpen] = useState(false);
 
@@ -71,7 +84,10 @@ export function Nav() {
         onClick={close}
       ></div>
       <aside className={"av-mobile-panel" + (open ? " open" : "")}>
-        <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>
+        <div
+          className="pixel neon-cyan"
+          style={{ fontSize: 11, marginBottom: 16 }}
+        >
           MENÚ
         </div>
         <Link href="/" className={inHome ? "active" : ""} onClick={close}>
@@ -99,14 +115,22 @@ export function Nav() {
             Cerrar sesión · {user.name}
           </a>
         ) : (
-          <Link href="/acceso" className={inAuth ? "active" : ""} onClick={close}>
+          <Link
+            href="/acceso"
+            className={inAuth ? "active" : ""}
+            onClick={close}
+          >
             Iniciar Sesión
           </Link>
         )}
         <div style={{ flex: 1 }}></div>
         <div
           className="pixel"
-          style={{ fontSize: 9, color: "var(--ink-faint)", letterSpacing: "0.16em" }}
+          style={{
+            fontSize: 9,
+            color: "var(--ink-faint)",
+            letterSpacing: "0.16em",
+          }}
         >
           CRÉDITOS · 03
         </div>

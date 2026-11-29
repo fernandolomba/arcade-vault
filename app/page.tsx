@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { FeatureIcon } from "@/components/feature-icon";
 import { FloatingSilhouettes } from "@/components/floating-silhouettes";
 import { MiniCard } from "@/components/mini-card";
+import { LoadingBlock } from "@/components/loading-block";
 import { Reveal } from "@/components/reveal";
-import { GAMES } from "@/lib/games";
+import { UnavailableNotice } from "@/components/unavailable-notice";
+import { getGames } from "@/lib/games-data";
 import {
   FAQ,
   FEATURES,
@@ -34,6 +37,18 @@ function SectionHead({
       <div className={`kicker pixel ${tone}`}>{kicker}</div>
       <h2 className="section-title">{title}</h2>
       <div className="section-rule"></div>
+    </div>
+  );
+}
+
+async function GamesRail() {
+  const games = await getGames();
+  if (!games.ok) return <UnavailableNotice />;
+  return (
+    <div className="mini-rail">
+      {games.data.slice(0, 6).map((g) => (
+        <MiniCard key={g.id} game={g} />
+      ))}
     </div>
   );
 }
@@ -102,11 +117,11 @@ export default function HomePage() {
           tone="neon-cyan"
           title="JUEGOS DISPONIBLES AHORA"
         />
-        <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
-            <MiniCard key={g.id} game={g} />
-          ))}
-        </div>
+        <Suspense
+          fallback={<LoadingBlock label="CARGANDO CATÁLOGO" minHeight={200} />}
+        >
+          <GamesRail />
+        </Suspense>
         <div style={{ textAlign: "center", marginTop: 24 }}>
           <Link href="/biblioteca" className="btn lg">
             VER TODOS LOS JUEGOS →
