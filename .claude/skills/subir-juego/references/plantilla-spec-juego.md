@@ -1,13 +1,13 @@
 # Plantilla de spec para subir un juego
 
-Mismas secciones que `specs/07-juego-caida.md`. Lo que va entre `<…>` se sustituye; lo que no aplique se quita. No es texto para copiar sin más: cada criterio debe describir **este** juego.
+Mismas secciones que `specs/08-juego-bloque-buster.md`. Lo que va entre `<…>` se sustituye; lo que no aplique se quita. No es texto para copiar sin más: cada criterio debe describir **este** juego.
 
 ---
 
 # SPEC <NN> — Juego real: <TÍTULO> (<nombre del original>)
 
 > **Estado:** Borrador
-> **Depende de:** SPEC 04, SPEC 05, SPEC 06
+> **Depende de:** SPEC 04, SPEC 05, SPEC 06<, y las specs que añadieron lo que este juego usa>
 > **Fecha:** <fecha de la sesión>
 > **Objetivo:** <Una frase: portar la carpeta X a TypeScript y hacerlo jugable en `/juegos/<id>/jugar`, integrado con la plataforma.>
 
@@ -78,7 +78,7 @@ Antes de empezar, leer en `node_modules/next/dist/docs/` las guías que correspo
 Cada paso deja la app funcionando y termina con su verificación. Si un paso pasa de unas 50 líneas, se divide. Orden base:
 
 1. <Solo si hay huecos> Ampliaciones de la plataforma (contrato, reproductor y detalle), sin cambiar el comportamiento de los juegos ya subidos. Verificación: <esos juegos funcionan igual>.
-2. Paleta con los colores originales y entidades o estado del juego.
+2. Paleta con los colores originales y entidades o estado del juego, separado del dibujo.
 3. Entrada.
 4. Motor, reglas: estado, movimiento, colisiones, puntos, niveles y final.
 5. Motor, ejecución: dibujo, ajuste de resolución, bucle, callbacks, `pause`, `resume` y `destroy`.
@@ -102,17 +102,19 @@ Cada paso deja la app funcionando y termina con su verificación. Si un paso pas
 - [ ] Al entrar, la partida empieza sola con <estado inicial exacto>.
 - [ ] <Un criterio por control.>
 - [ ] <Un criterio por regla: puntos, niveles, velocidad, mecánicas, condición de derrota.>
-- [ ] La comparación con el original, con la misma semilla y entradas, no muestra diferencias.
+- [ ] <Solo si se quita algo del original: un criterio por cada cosa, como "no suena nada" o "el ratón no hace nada".>
+- [ ] La comparación con el original, con las mismas entradas (y la misma semilla si hay azar), no muestra diferencias.
 
 **Plataforma**
 
 - [ ] La barra muestra exactamente los contadores del juego (<cuáles>), con sus valores reales, y el canvas no los repite.
 - [ ] El puntaje solo cambia por acciones del juego.
-- [ ] <Condición de final> abre "FIN DEL JUEGO" con la puntuación de la partida.
-- [ ] FIN congela el juego y abre el modal con la puntuación del momento.
-- [ ] "GUARDAR PUNTUACIÓN" crea una fila en `scores` con `game_id` `<id>` y los puntos de la partida.
+- [ ] <Condición de derrota> abre "FIN DEL JUEGO" con la puntuación de la partida.
+- [ ] <Solo si se puede ganar> <Condición de victoria> abre el modal con "¡COMPLETASTE EL JUEGO!" y la puntuación de la partida.
+- [ ] FIN congela el juego y abre el modal con "FIN DEL JUEGO" y la puntuación del momento.
+- [ ] "GUARDAR PUNTUACIÓN" crea una fila en `scores` con `game_id` `<id>` y los puntos de la partida<, tanto al perder como al ganar>.
 - [ ] La marca aparece en el salón, el detalle, la biblioteca y la home sin recargar.
-- [ ] "JUGAR DE NUEVO" inicia una partida limpia.
+- [ ] "JUGAR DE NUEVO" inicia una partida limpia<, y el siguiente modal no arrastra la victoria>.
 - [ ] PAUSA, `P` y `Escape` congelan y reanudan; ocultar la pestaña pausa.
 - [ ] Al reanudar, nada salta ni avanza de golpe.
 - [ ] Las teclas del juego no desplazan la página al jugar y funcionan normal fuera.
