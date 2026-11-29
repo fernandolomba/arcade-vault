@@ -1,6 +1,6 @@
 # Plantilla de spec para subir un juego
 
-Mismas secciones que `specs/04-juego-rocas-asteroids.md`. Lo que va entre `<…>` se sustituye; lo que no aplique se quita. No es texto para copiar sin más: cada criterio debe describir **este** juego.
+Mismas secciones que `specs/07-juego-caida.md`. Lo que va entre `<…>` se sustituye; lo que no aplique se quita. No es texto para copiar sin más: cada criterio debe describir **este** juego.
 
 ---
 
@@ -44,6 +44,12 @@ Mismas secciones que `specs/04-juego-rocas-asteroids.md`. Lo que va entre `<…>
 
 <Tipos nuevos o cambiados del contrato, en un fragmento corto. Si el contrato no cambia, decirlo.>
 
+Definición en el registro:
+
+| Id | `initialStats` | `controls` |
+| -- | -------------- | ---------- |
+| `<id>` | <contadores iniciales> | "<texto del aviso de teclado>" |
+
 <Datos del catálogo que cambian y nombre de la migración, o que no cambia nada. Las puntuaciones usan la tabla `scores` existente.>
 
 Ficheros:
@@ -71,13 +77,13 @@ Antes de empezar, leer en `node_modules/next/dist/docs/` las guías que correspo
 
 Cada paso deja la app funcionando y termina con su verificación. Si un paso pasa de unas 50 líneas, se divide. Orden base:
 
-1. Ampliaciones de la plataforma (contrato, registro, reproductor y detalle), sin cambiar el comportamiento de los juegos ya subidos. Verificación: <esos juegos funcionan igual>.
+1. <Solo si hay huecos> Ampliaciones de la plataforma (contrato, reproductor y detalle), sin cambiar el comportamiento de los juegos ya subidos. Verificación: <esos juegos funcionan igual>.
 2. Paleta con los colores originales y entidades o estado del juego.
 3. Entrada.
 4. Motor, reglas: estado, movimiento, colisiones, puntos, niveles y final.
 5. Motor, ejecución: dibujo, ajuste de resolución, bucle, callbacks, `pause`, `resume` y `destroy`.
 6. Comparación con el original. Verificación: no hay diferencias.
-7. Registro. Verificación: se juega en `/juegos/<id>/jugar`.
+7. Definición en el registro. Verificación: se juega en `/juegos/<id>/jugar`.
 8. Con `/frontend-design`, paleta neón, portada y avisos.
 9. <Solo si cambian datos> Escribir y aplicar la migración del catálogo. Si inserta o cambia la portada, la clase CSS ya existe.
 10. <Solo si se decidió> Borrar las puntuaciones simuladas de `<id>`, pidiendo confirmación antes.
@@ -100,7 +106,7 @@ Cada paso deja la app funcionando y termina con su verificación. Si un paso pas
 
 **Plataforma**
 
-- [ ] La barra muestra los valores reales y el canvas no los repite.
+- [ ] La barra muestra exactamente los contadores del juego (<cuáles>), con sus valores reales, y el canvas no los repite.
 - [ ] El puntaje solo cambia por acciones del juego.
 - [ ] <Condición de final> abre "FIN DEL JUEGO" con la puntuación de la partida.
 - [ ] FIN congela el juego y abre el modal con la puntuación del momento.
@@ -111,12 +117,13 @@ Cada paso deja la app funcionando y termina con su verificación. Si un paso pas
 - [ ] Al reanudar, nada salta ni avanza de golpe.
 - [ ] Las teclas del juego no desplazan la página al jugar y funcionan normal fuera.
 - [ ] En el campo de iniciales se puede escribir cualquier letra.
-- [ ] Tras salir y volver tres veces hay partida nueva y un solo bucle.
+- [ ] Tras salir y volver tres veces hay partida nueva, un solo bucle y una sola acción por pulsación.
 
 **Presentación y resto de la app**
 
 - [ ] El canvas llena la pantalla CRT a 375, 768 y 1280 px, sin elementos fuera del ancho. <Si el juego no es 4:3, dónde queda centrado.>
-- [ ] <Si el juego usa todo el alto> A 1280×800 se ve entero bajo la barra de navegación.
+- [ ] A 1280×800, sin desplazar la página, se ven la barra de la partida y la pantalla entera.
+- [ ] Al emular un dispositivo táctil se ve el texto de controles de este juego.
 - [ ] El detalle muestra las etiquetas y controles correctos, y los textos no prometen lo que no existe.
 - [ ] Los juegos ya subidos (<lista según el registro>) funcionan como antes, y también la maqueta de un juego que siga sin motor (<cuál>).
 - [ ] La consola no muestra errores ni warnings de React o de hidratación.
