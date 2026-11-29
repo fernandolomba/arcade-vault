@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game">
+    <header class="top">
+      <h1>
+        <canvas id="title" width="408" height="80" role="img" aria-label="Snake"></canvas>
+      </h1>
+      <dl class="stats">
+        <div><dt>Puntos</dt><dd id="score">0</dd></div>
+        <div><dt>Nivel</dt><dd id="level">1</dd></div>
+        <div><dt>Largo</dt><dd id="length">3</dd></div>
+        <div class="best"><dt>Récord</dt><dd id="best">0</dd></div>
+      </dl>
+    </header>
+
+    <div class="field">
+      <canvas id="board" width="800" height="600" aria-label="Tablero de juego"></canvas>
+      <div id="overlay" class="overlay" aria-live="polite" hidden>
+        <div class="card">
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <button id="overlay-button" type="button" hidden></button>
+        </div>
+      </div>
+    </div>
+
+    <p class="help">
+      <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> girar
+      <span><kbd>P</kbd> pausa</span>
+      <span>Los bordes y tu propia cola acaban la partida.</span>
+    </p>
+  </main>
+
+  <script src="assets/sprites.js"></script>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
