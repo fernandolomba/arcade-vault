@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GAMES, getGame } from "@/lib/games";
+import { getEngine } from "@/lib/games/registry";
 import { seededScores } from "@/lib/scores";
 
 export function generateStaticParams() {
@@ -36,7 +37,7 @@ export default async function GameDetailPage({
           <div className="detail-tags">
             <span>{game.cat}</span>
             <span>1 JUGADOR</span>
-            <span>TECLADO / TÁCTIL</span>
+            <span>{getEngine(game.id) ? "TECLADO" : "TECLADO / TÁCTIL"}</span>
             <span>RETRO 1985</span>
           </div>
           <h2 className="neon-cyan">{game.title}</h2>

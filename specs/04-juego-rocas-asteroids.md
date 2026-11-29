@@ -1,6 +1,6 @@
 # SPEC 04 — Primer juego real: Rocas (Asteroids)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-11-28
 > **Objetivo:** Portar el Asteroids de `references/started-games/02-asteroids/` a TypeScript y hacerlo jugable en `/juegos/rocas/jugar`, integrado con la barra, la pausa, el modal de fin de partida y el guardado de puntuación de la plataforma.
