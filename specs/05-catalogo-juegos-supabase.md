@@ -1,6 +1,6 @@
 # SPEC 05 — Catálogo de juegos en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02, SPEC 03
 > **Fecha:** 2026-11-29
 > **Objetivo:** Crear la tabla `games` en Supabase y hacer que todas las pantallas lean de ella el catálogo que hoy está fijo en `lib/games.ts`.

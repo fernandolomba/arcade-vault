@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 // Cliente para Client Components.
@@ -10,5 +11,5 @@ export function createClient() {
     );
   }
 
-  return createBrowserClient(env.url, env.publishableKey);
+  return createBrowserClient<Database>(env.url, env.publishableKey);
 }
