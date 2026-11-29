@@ -6,7 +6,7 @@ import { EmptyScores, ScoresUnavailable } from "@/components/empty-scores";
 import { LoadingBlock } from "@/components/loading-block";
 import { UnavailableNotice } from "@/components/unavailable-notice";
 import { getGame } from "@/lib/games-data";
-import { getEngine } from "@/lib/games/registry";
+import { getGameDefinition } from "@/lib/games/registry";
 import { formatScoreDate } from "@/lib/scores";
 import { getGameStats, getTopScores } from "@/lib/scores-data";
 
@@ -90,7 +90,9 @@ async function GameDetail({
           <div className="detail-tags">
             <span>{game.cat}</span>
             <span>1 JUGADOR</span>
-            <span>{getEngine(game.id) ? "TECLADO" : "TECLADO / TÁCTIL"}</span>
+            <span>
+              {getGameDefinition(game.id) ? "TECLADO" : "TECLADO / TÁCTIL"}
+            </span>
             <span>RETRO 1985</span>
           </div>
           <h2 className="neon-cyan">{game.title}</h2>

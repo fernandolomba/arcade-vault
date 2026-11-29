@@ -1,6 +1,6 @@
 # Cómo se conecta un juego a Arcade Vault
 
-Resumen de las specs 04, 05 y 06. Los ficheros del proyecto mandan sobre este documento.
+Resumen de las specs 04 a 07. Los ficheros del proyecto mandan sobre este documento.
 
 ## Contenido
 
@@ -18,8 +18,8 @@ Resumen de las specs 04, 05 y 06. Los ficheros del proyecto mandan sobre este do
 | Pieza | Ruta | Qué cambia con un juego nuevo |
 | --- | --- | --- |
 | Contrato | `lib/games/engine.ts` | Solo si hay un hueco |
-| Registro | `lib/games/registry.ts` | Entrada `id → motor` |
-| Motor | `lib/games/<id>/` | Nuevo. Modelo: `lib/games/rocas/` (`entities`, `input`, `palette`, `engine`) |
+| Registro | `lib/games/registry.ts` | Definición del juego: motor, valores iniciales y texto de controles |
+| Motor | `lib/games/<id>/` | Nuevo. Modelos: ver más abajo |
 | Canvas | `components/game-canvas.tsx` | Normalmente nada |
 | Reproductor | `components/game-player.tsx` | Solo si hay un hueco |
 | Detalle | `app/juegos/[id]/page.tsx` | Etiqueta de controles, si el juego no es de teclado |
@@ -28,9 +28,21 @@ Resumen de las specs 04, 05 y 06. Los ficheros del proyecto mandan sobre este do
 
 La carpeta del motor usa el mismo id que el catálogo. `lib/games.ts` (tipos) convive con `lib/games/`; no se crea `lib/games/index.ts`.
 
+Dos modelos; conviene partir del que más se parezca al juego nuevo:
+
+| | `lib/games/rocas/` | `lib/games/caida/` |
+| --- | --- | --- |
+| Tipo de juego | Físicas continuas, entidades | Rejilla, reglas por turnos de caída |
+| Ficheros | `entities`, `input`, `palette`, `engine` | `board`, `input`, `palette`, `engine` |
+| Entrada | Teclas mantenidas, leídas en cada frame | Cada `keydown`, con repeticiones, aplicado al recibirlo |
+| Final | Sigue una animación tras el final | El bucle se detiene y queda un fotograma |
+| Barra | Puntos, vidas, nivel | Puntos, líneas, nivel |
+
 ## 2. Contrato del motor
 
-Leer `lib/games/engine.ts`. Hoy: una fábrica `(canvas, { onStats, onGameOver }) => { pause, resume, destroy }`, y la partida arranca al crearla.
+Leer `lib/games/engine.ts` y `lib/games/registry.ts`. Hoy: una fábrica `(canvas, { onStats, onGameOver }) => { pause, resume, destroy }`, y la partida arranca al crearla.
+
+`GameStats` es `{ score, level, lives?, lines? }`. El registro guarda por juego una `GameDefinition` con `createEngine`, `initialStats` y `controls`, y se consulta con `getGameDefinition(id)`. Las definiciones son constantes del módulo: crearlas en cada render reiniciaría el motor. `initialStats` declara los mismos contadores que enviará `onStats`.
 
 Reglas que el motor debe cumplir:
 
@@ -46,12 +58,17 @@ Reglas que el motor debe cumplir:
 - Se programa el siguiente frame antes de llamar a los callbacks, porque pueden pausar o destruir el motor.
 - El teclado solo se atiende, con `preventDefault`, mientras la partida está en curso y sin pausa. Si la entrada guarda teclas mantenidas, se vacía al perder el foco la ventana. Un juego que actúa por evento puede entregar cada `keydown` en lugar de consultarlas por frame.
 - Los colores van en `palette.ts` con los hexadecimales del tema (el canvas no resuelve `var()`). El brillo `shadowBlur` se escala con `canvas.width / 800`.
+- Para escribir con la fuente pixel del tema, leer `--font-pixel` con `getComputedStyle(canvas)` al crear el motor (ver `caida/engine.ts`).
+- La puntuación se limita en el motor a `MAX_SCORE` de `lib/scores.ts` si el original no tiene tope.
 
 ## 3. Lo que la plataforma ya hace
 
 No se reimplementa en el motor:
 
-- Barra con jugador, puntuación, vidas y nivel.
+- Barra con jugador, puntuación y nivel, más vidas y líneas solo si el juego las declara.
+- Aviso de teclado en táctiles, con el texto `controls` del registro.
+- Etiqueta "TECLADO" en el detalle de todo juego registrado.
+- Pantalla 4:3 ajustada al alto de la ventana (`.crt:has(.has-engine)` en `app/globals.css`).
 - Pausa con el botón, con `P` o `Escape` y automática al ocultar la pestaña.
 - Botón FIN y modal "FIN DEL JUEGO" (al terminar la partida sola, el motor no se pausa y la animación final sigue).
 - "JUGAR DE NUEVO": remonta el canvas y crea un motor nuevo.
@@ -82,10 +99,8 @@ Automáticas para cualquier juego del catálogo: `app/actions/scores.ts`, `lib/s
 
 | Hueco | Estado al escribir esto (comprobar) |
 | --- | --- |
-| Texto de controles | El aviso táctil de `game-player.tsx` está fijo para Rocas. Con un segundo juego debe salir de los datos de cada juego, por ejemplo del registro |
-| Barra | `GameStats` exige `score`, `lives` y `level`, y la barra rotula "Vidas" y "Nivel". Un juego sin vidas o con otro contador (líneas, tiempo) necesita ampliar el contrato |
-| Valores iniciales | `INITIAL_STATS` del reproductor asume 3 vidas y nivel 1 |
-| Teclado | `rocas/input.ts` atiende flechas y Espacio y no distingue repeticiones. Revisar otras teclas y la **repetición al mantener pulsado**: muchos originales dependen de ella |
+| Barra | `score` y `level` son obligatorios; `lives` y `lines`, opcionales. Otro contador (tiempo, longitud, récord) o un juego sin niveles necesita ampliar el contrato y el reproductor. No hay contadores genéricos |
+| Teclado | Cada juego tiene su `input.ts`. Comprobar qué teclas usa y si actúa por pulsación (con la **repetición al mantener**, de la que dependen muchos originales) o por tecla mantenida |
 | Teclas reservadas | `P` y `Escape` son de la plataforma; el motor no las usa |
 | Ratón o táctil | Sin soporte. El detalle marca "TECLADO" a todo juego con motor y el aviso táctil dice que hace falta teclado |
 | Assets | Sin soporte. Irían en `public/games/<id>/`, con carga antes de arrancar y qué mostrar mientras tanto o si fallan |
@@ -94,8 +109,8 @@ Automáticas para cualquier juego del catálogo: `app/actions/scores.ts`, `lib/s
 | Lienzo | `.crt-screen` es 4:3. Otras proporciones, paneles laterales o segundos canvas (siguiente pieza) se dibujan dentro de un único canvas de 800×600 |
 | DOM del original | HUD, overlays, botones, selector de tema y `localStorage` se eliminan o se sustituyen |
 | Final de partida | "Victoria" o "último nivel" deben acabar en el modal, o necesitan algo que hoy no existe |
-| Alto disponible | La CRT ocupa el ancho de la columna; en ventanas bajas no cabe entera bajo la barra. Un juego que usa todo el alto queda cortado |
-| Colores | El tema tiene pocos tonos neón; comprobar que alcanzan para distinguir los elementos |
+| Móvil | A 375 px la pantalla mide unos 295×221; un juego vertical queda muy pequeño |
+| Colores | El tema tiene pocos tonos neón. `caida/palette.ts` añade violeta, azul y naranja; reutilizarlos antes de inventar otros |
 | Aleatoriedad y tiempo | `Math.random` y `performance.now` están permitidos dentro del motor, no al importar |
 
 ## 7. Decisiones ya tomadas
@@ -104,7 +119,10 @@ No se vuelven a preguntar:
 
 - Port a TypeScript con motor independiente de React. Sin iframe.
 - Jugabilidad idéntica al código original, con sus mismas constantes.
-- La puntuación, vidas y nivel van en la barra de la plataforma; en el canvas solo lo propio del juego.
+- Los contadores van en la barra de la plataforma; en el canvas solo lo propio del juego.
+- Contadores opcionales declarados uno a uno; contadores genéricos solo cuando un juego los necesite.
+- Valores iniciales y texto de controles en el registro, no en la tabla `games`.
+- El motor ignora las teclas con `Ctrl`, `Meta` o `Alt`.
 - El modal de la plataforma es el único final de partida; sin "GAME OVER" en el canvas ni reinicio por tecla.
 - La partida empieza sola, sin pantalla de inicio.
 - Paleta neón del tema con brillo suave, diseñada con `/frontend-design`.
@@ -121,7 +139,10 @@ Pasar a los criterios y riesgos de la spec lo que aplique.
 - `npx tsc --noEmit`, `npm run lint` y `npm run build`, también con las variables de Supabase vacías. Ya existían un aviso de lint en `demos/Demo.tsx` y dos mensajes `Unexpected cache miss` en el build sin configuración.
 - Navegador a 375, 768 y 1280 px. `body` oculta el scroll horizontal: medir el ancho de los elementos, no solo el de la página.
 - Consola sin errores. `next dev` en frío sin bucles de recarga (`AbortSignal.timeout()` en lecturas cacheadas los provoca).
-- Salir y volver al juego tres veces: un solo bucle y la misma velocidad.
+- Salir y volver al juego tres veces: un solo bucle, la misma velocidad y una pulsación, una acción.
+- A 1280×800, sin desplazar la página, se ven la barra de la partida y la pantalla entera.
+- En la comparación, un jugador aleatorio apenas avanza: escribir uno que juegue con criterio y, si hace falta, una semilla que evite las piezas difíciles, para llegar a niveles altos y a las mecánicas raras. Anotar lo que no se alcance.
+- En el navegador se puede leer el estado del canvas con `getImageData` y comprobar con un espía de `fillText` que no hay textos de más. Probar rotaciones o movimientos con un elemento que no sea simétrico.
 - Puntuaciones de prueba con un prefijo reconocible (`QA`) y borradas al terminar.
 - Capturas en `.playwright-screenshots/`.
 - Cerrar los servidores. En Windows pueden quedar procesos `next` huérfanos; arrancarlos con `exec node node_modules/next/dist/bin/next ...` permite detenerlos.

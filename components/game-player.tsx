@@ -13,7 +13,7 @@ import { GameCanvas } from "@/components/game-canvas";
 import { useSession } from "@/components/session-provider";
 import type { Game } from "@/lib/games";
 import type { GameStats } from "@/lib/games/engine";
-import { getEngine } from "@/lib/games/registry";
+import { getGameDefinition } from "@/lib/games/registry";
 import { MAX_NAME_LENGTH, normalizePlayerName } from "@/lib/scores";
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
@@ -30,9 +30,11 @@ const SAVE_ERRORS = {
 export function GamePlayer({ game }: { game: Game }) {
   const { user } = useSession();
   // Sin motor, el juego es una maqueta con puntuación simulada.
-  const engine = getEngine(game.id);
+  const definition = getGameDefinition(game.id); // constante por juego
+  const engine = definition?.createEngine;
+  const initialStats = definition?.initialStats ?? INITIAL_STATS;
   const [simScore, setSimScore] = useState(0);
-  const [stats, setStats] = useState(INITIAL_STATS);
+  const [stats, setStats] = useState(initialStats);
   const [run, setRun] = useState(0); // cada partida monta un motor nuevo
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
@@ -45,6 +47,7 @@ export function GamePlayer({ game }: { game: Game }) {
 
   const score = engine ? stats.score : simScore;
   const lives = engine ? stats.lives : 3;
+  const lines = engine ? stats.lines : undefined;
   const level = engine ? stats.level : 1 + Math.floor(simScore / 2500);
   const name = typedName ?? user?.name ?? "INVITADO";
   const saving = saveState === "saving";
@@ -65,7 +68,7 @@ export function GamePlayer({ game }: { game: Game }) {
 
   const restart = () => {
     setSimScore(0);
-    setStats(INITIAL_STATS);
+    setStats(initialStats);
     setRun((r) => r + 1);
     setPaused(false);
     setOver(false);
@@ -76,12 +79,11 @@ export function GamePlayer({ game }: { game: Game }) {
 
   // Next conserva el estado de las rutas ocultas: al salir de un juego con
   // motor se limpia, y al volver empieza una partida nueva.
-  const hasEngine = Boolean(engine);
   useLayoutEffect(() => {
-    if (!hasEngine) return;
+    if (!definition) return;
     const attempts = saveAttempt.current;
     return () => {
-      setStats(INITIAL_STATS);
+      setStats(definition.initialStats);
       setRun((r) => r + 1);
       setPaused(false);
       setOver(false);
@@ -89,7 +91,9 @@ export function GamePlayer({ game }: { game: Game }) {
       attempts.id++;
       setSaveState("idle");
     };
-  }, [hasEngine]);
+  }, [definition]);
+
+  const hasEngine = Boolean(definition);
 
   useEffect(() => {
     if (!hasEngine || over) return;
@@ -142,10 +146,18 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="l">Puntuación</div>
             <div className="v">{fmt(score)}</div>
           </div>
-          <div className="hud-stat lives">
-            <div className="l">Vidas</div>
-            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
-          </div>
+          {lives !== undefined && (
+            <div className="hud-stat lives">
+              <div className="l">Vidas</div>
+              <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+            </div>
+          )}
+          {lines !== undefined && (
+            <div className="hud-stat lines">
+              <div className="l">Líneas</div>
+              <div className="v">{fmt(lines)}</div>
+            </div>
+          )}
           <div className="hud-stat level">
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
@@ -179,11 +191,10 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
-      {engine && (
+      {definition && (
         <p className="keyboard-notice">
           <strong>NECESITAS UN TECLADO</strong>
-          Gira con las flechas izquierda y derecha, avanza con la flecha arriba
-          y dispara con Espacio.
+          {definition.controls}
         </p>
       )}
 

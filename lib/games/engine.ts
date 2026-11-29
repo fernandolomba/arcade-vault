@@ -1,7 +1,8 @@
 export interface GameStats {
   score: number;
-  lives: number;
   level: number;
+  lives?: number; // ausente: la barra no muestra "Vidas"
+  lines?: number; // ausente: la barra no muestra "Líneas"
 }
 
 export interface GameEngineCallbacks {
