@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { EmptyScores, ScoresUnavailable } from "@/components/empty-scores";
 import { LoadingBlock } from "@/components/loading-block";
 import { UnavailableNotice } from "@/components/unavailable-notice";
 import { getGame } from "@/lib/games-data";
 import { getEngine } from "@/lib/games/registry";
-import { seededScores } from "@/lib/scores";
+import { formatScoreDate } from "@/lib/scores";
+import { getGameStats, getTopScores } from "@/lib/scores-data";
 
 export async function generateMetadata({
   params,
@@ -26,6 +28,49 @@ export default function GameDetailPage({ params }: PageProps<"/juegos/[id]">) {
   );
 }
 
+const fmt = (n: number) => n.toLocaleString("es-ES");
+
+async function Plays({ gameId }: { gameId: string }) {
+  const stats = await getGameStats();
+  return stats.ok ? fmt(stats.data[gameId]?.plays ?? 0) : "—";
+}
+
+async function BestScore({ gameId }: { gameId: string }) {
+  const stats = await getGameStats();
+  const best = stats.ok ? stats.data[gameId]?.best : null;
+  return best == null ? "—" : fmt(best);
+}
+
+async function Leaderboard({ gameId }: { gameId: string }) {
+  const scores = await getTopScores(gameId, 10);
+  if (!scores.ok) return <ScoresUnavailable />;
+  if (scores.data.length === 0) return <EmptyScores />;
+  return scores.data.map((r, i) => (
+    <div
+      key={r.id}
+      className={
+        "lb-row" +
+        (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")
+      }
+    >
+      <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
+      <div className="pl">
+        {r.name}
+        <div
+          style={{
+            fontSize: 10,
+            color: "var(--ink-faint)",
+            letterSpacing: "0.1em",
+          }}
+        >
+          {formatScoreDate(r.createdAt)}
+        </div>
+      </div>
+      <div className="sc">{fmt(r.score)}</div>
+    </div>
+  ));
+}
+
 async function GameDetail({
   params,
 }: Pick<PageProps<"/juegos/[id]">, "params">) {
@@ -34,8 +79,6 @@ async function GameDetail({
   if (!result.ok) return <UnavailableNotice />;
   const game = result.data;
   if (!game) notFound();
-
-  const scores = seededScores(id.length * 17 + 3, 10);
 
   return (
     <div className="av-detail fade-in">
@@ -55,7 +98,11 @@ async function GameDetail({
           <div className="stat-strip">
             <div>
               <div className="l">Partidas</div>
-              <div className="v">{game.plays}</div>
+              <div className="v">
+                <Suspense fallback="…">
+                  <Plays gameId={game.id} />
+                </Suspense>
+              </div>
             </div>
             <div>
               <div className="l">Mejor global</div>
@@ -66,7 +113,9 @@ async function GameDetail({
                   textShadow: "0 0 6px rgba(255,0,110,0.5)",
                 }}
               >
-                {game.best.toLocaleString("es-ES")}
+                <Suspense fallback="…">
+                  <BestScore gameId={game.id} />
+                </Suspense>
               </div>
             </div>
             <div>
@@ -96,30 +145,9 @@ async function GameDetail({
       <aside>
         <div className="leaderboard">
           <h3>MEJORES PUNTUACIONES</h3>
-          {scores.map((r, i) => (
-            <div
-              key={r.name}
-              className={
-                "lb-row" +
-                (i === 0 ? " top1" : i === 1 ? " top2" : i === 2 ? " top3" : "")
-              }
-            >
-              <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
-              <div className="pl">
-                {r.name}
-                <div
-                  style={{
-                    fontSize: 10,
-                    color: "var(--ink-faint)",
-                    letterSpacing: "0.1em",
-                  }}
-                >
-                  {r.date}
-                </div>
-              </div>
-              <div className="sc">{r.score.toLocaleString("es-ES")}</div>
-            </div>
-          ))}
+          <Suspense fallback={<LoadingBlock minHeight={200} />}>
+            <Leaderboard gameId={game.id} />
+          </Suspense>
         </div>
       </aside>
     </div>

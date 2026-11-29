@@ -9,19 +9,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import {
-  appendScore,
-  readUser,
-  writeUser,
-  type SavedScore,
-  type SessionUser,
-} from "@/lib/session";
+import { readUser, writeUser, type SessionUser } from "@/lib/session";
 
 interface SessionContextValue {
   user: SessionUser | null;
   login: (user: SessionUser) => void;
   logout: () => void;
-  saveScore: (entry: Omit<SavedScore, "at">) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -45,14 +38,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     writeUser(null);
   }, []);
 
-  const saveScore = useCallback((entry: Omit<SavedScore, "at">) => {
-    appendScore(entry);
-  }, []);
-
-  const value = useMemo(
-    () => ({ user, login, logout, saveScore }),
-    [user, login, logout, saveScore],
-  );
+  const value = useMemo(() => ({ user, login, logout }), [user, login, logout]);
 
   return (
     <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

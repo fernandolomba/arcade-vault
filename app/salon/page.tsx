@@ -4,6 +4,7 @@ import { HallOfFame } from "@/components/hall-of-fame";
 import { LoadingBlock } from "@/components/loading-block";
 import { UnavailableNotice } from "@/components/unavailable-notice";
 import { getGames } from "@/lib/games-data";
+import { getTopScores } from "@/lib/scores-data";
 
 export const metadata: Metadata = {
   title: "Salón de la Fama · Arcade Vault",
@@ -13,7 +14,15 @@ export const metadata: Metadata = {
 async function HallCatalog() {
   const games = await getGames();
   if (!games.ok) return <UnavailableNotice />;
-  return <HallOfFame games={games.data} />;
+  // Las 12 mejores de cada juego: las pestañas responden al instante.
+  const scores = Object.fromEntries(
+    await Promise.all(
+      games.data.map(
+        async (g) => [g.id, await getTopScores(g.id, 12)] as const,
+      ),
+    ),
+  );
+  return <HallOfFame games={games.data} scores={scores} />;
 }
 
 export default function SalonPage() {

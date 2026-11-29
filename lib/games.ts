@@ -10,8 +10,6 @@ export interface Game {
   cat: Category;
   cover: string;
   color: AccentColor;
-  best: number;
-  plays: string;
 }
 
 export const CATS: ("TODOS" | Category)[] = [

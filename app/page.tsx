@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import { EmptyScores, ScoresUnavailable } from "@/components/empty-scores";
 import { FeatureIcon } from "@/components/feature-icon";
 import { FloatingSilhouettes } from "@/components/floating-silhouettes";
 import { MiniCard } from "@/components/mini-card";
@@ -8,14 +9,11 @@ import { LoadingBlock } from "@/components/loading-block";
 import { Reveal } from "@/components/reveal";
 import { UnavailableNotice } from "@/components/unavailable-notice";
 import { getGames } from "@/lib/games-data";
-import {
-  FAQ,
-  FEATURES,
-  HOME_STATS,
-  PLAN_PERKS,
-  RECENT_SCORES,
-  TOP_PLAYERS,
-} from "@/lib/home";
+import { FAQ, FEATURES, HOME_STATS, PLAN_PERKS } from "@/lib/home";
+import { formatTimeAgo, type ScoreRow } from "@/lib/scores";
+import { getBestScores, getRecentScores } from "@/lib/scores-data";
+import type { DataResult } from "@/lib/data-result";
+import type { Game } from "@/lib/games";
 
 export const metadata: Metadata = {
   title: "Arcade Vault · El arcade clásico está de vuelta",
@@ -50,6 +48,79 @@ async function GamesRail() {
         <MiniCard key={g.id} game={g} />
       ))}
     </div>
+  );
+}
+
+const fmt = (n: number) => n.toLocaleString("es-ES");
+
+// Un bloque de actividad necesita las marcas y el catálogo (título y color).
+async function Activity({
+  scores,
+  children,
+}: {
+  scores: Promise<DataResult<ScoreRow[]>>;
+  children: (
+    rows: ScoreRow[],
+    game: (id: string) => Game | undefined,
+  ) => ReactNode;
+}) {
+  const [result, games] = await Promise.all([scores, getGames()]);
+  if (!games.ok) return <UnavailableNotice />;
+  if (!result.ok) return <ScoresUnavailable />;
+  if (result.data.length === 0) return <EmptyScores />;
+  return children(result.data, (id) => games.data.find((g) => g.id === id));
+}
+
+function RecentScores() {
+  return (
+    <Activity scores={getRecentScores(7)}>
+      {(rows, game) => (
+        <div className="ticker">
+          {rows.map((r, i) => (
+            <div
+              key={r.id}
+              className="tick-row"
+              style={{ animationDelay: `${i * 60}ms` }}
+            >
+              <span className={`tk-p neon-${game(r.gameId)?.color ?? "cyan"}`}>
+                {r.name}
+              </span>
+              <span className="tk-mid">
+                ▸ {game(r.gameId)?.title ?? r.gameId}
+              </span>
+              <span className="tk-s">+{fmt(r.score)}</span>
+              <span className="tk-t">{formatTimeAgo(r.createdAt)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Activity>
+  );
+}
+
+function TopScores() {
+  return (
+    <Activity scores={getBestScores(5)}>
+      {(rows, game) => (
+        <div className="top-list">
+          {rows.map((r, i) => (
+            <div
+              key={r.id}
+              className={"top-row" + (i < 3 ? ` top${i + 1}` : "")}
+            >
+              <span className="tp-rk">#{String(r.rank).padStart(2, "0")}</span>
+              <span className="tp-p">
+                {r.name}
+                <span className="tp-game">
+                  {game(r.gameId)?.title ?? r.gameId}
+                </span>
+              </span>
+              <span className="tp-s">{fmt(r.score)}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </Activity>
   );
 }
 
@@ -158,55 +229,21 @@ export default function HomePage() {
             <div className="ac-head">
               <div className="ac-title pixel">▸ ÚLTIMAS PUNTUACIONES</div>
             </div>
-            <div className="ticker">
-              {RECENT_SCORES.map((r, i) => (
-                <div
-                  key={r.player}
-                  className="tick-row"
-                  style={{ animationDelay: `${i * 60}ms` }}
-                >
-                  <span className={`tk-p neon-${r.color}`}>{r.player}</span>
-                  <span className="tk-mid">▸ {r.game}</span>
-                  <span className="tk-s">
-                    +{r.score.toLocaleString("es-ES")}
-                  </span>
-                  <span className="tk-t">{r.ago}</span>
-                </div>
-              ))}
-            </div>
+            <Suspense fallback={<LoadingBlock minHeight={280} />}>
+              <RecentScores />
+            </Suspense>
           </div>
 
           <div className="activity-card">
             <div className="ac-head">
-              <div className="ac-title pixel neon-magenta">
-                ▸ TOP JUGADORES · HOY
-              </div>
+              <div className="ac-title pixel neon-magenta">▸ TOP 5 MARCAS</div>
               <Link href="/salon" className="lb-link">
                 VER SALÓN →
               </Link>
             </div>
-            <div className="top-list">
-              {TOP_PLAYERS.map((p, i) => (
-                <div
-                  key={p.player}
-                  className={"top-row" + (i < 3 ? ` top${i + 1}` : "")}
-                >
-                  <span className="tp-rk">
-                    #{String(p.rank).padStart(2, "0")}
-                  </span>
-                  <span className="tp-bar">
-                    <span
-                      className="tp-fill"
-                      style={{ width: `${100 - i * 16}%` }}
-                    ></span>
-                  </span>
-                  <span className="tp-p">{p.player}</span>
-                  <span className="tp-s">
-                    {p.score.toLocaleString("es-ES")}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <Suspense fallback={<LoadingBlock minHeight={280} />}>
+              <TopScores />
+            </Suspense>
           </div>
         </div>
       </Reveal>

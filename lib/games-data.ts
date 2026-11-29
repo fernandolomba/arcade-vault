@@ -15,8 +15,6 @@ function toGame(row: Tables<"games">): Game {
     cat: row.category as Category,
     cover: row.cover,
     color: row.color as AccentColor,
-    best: row.best,
-    plays: row.plays,
   };
 }
 
