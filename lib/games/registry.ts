@@ -2,6 +2,7 @@ import { createBloqueBusterEngine } from "./bloque-buster/engine";
 import { createCaidaEngine } from "./caida/engine";
 import type { GameEngineFactory, GameStats } from "./engine";
 import { createRocasEngine } from "./rocas/engine";
+import { createSerpentinaEngine } from "./serpentina/engine";
 
 export interface GameDefinition {
   createEngine: GameEngineFactory;
@@ -27,6 +28,11 @@ const DEFINITIONS: Record<string, GameDefinition> = {
     initialStats: { score: 0, lives: 3, level: 1 },
     controls:
       "Gira con las flechas izquierda y derecha, avanza con la flecha arriba y dispara con Espacio.",
+  },
+  serpentina: {
+    createEngine: createSerpentinaEngine,
+    initialStats: { score: 0, length: 3, level: 1 },
+    controls: "Gira con las flechas o con W, A, S y D.",
   },
 };
 

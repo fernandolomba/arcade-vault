@@ -1,0 +1,111 @@
+// Frutas propias en pixel art, de 12×12. Cada letra es un color de palette.ts y
+// "." es transparente.
+export interface Fruit {
+  name: string;
+  pixels: readonly string[];
+}
+
+export const FRUITS: readonly Fruit[] = [
+  {
+    name: "manzana",
+    pixels: [
+      "......s.gg..",
+      "......sggg..",
+      ".....s......",
+      "..rrrsrrrr..",
+      ".rrrrrrrrrr.",
+      "rrwwrrrrrrrr",
+      "rrwrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      "rrrrrrrrrrrr",
+      ".rrrrrrrrrr.",
+      "..rrrrrrrr..",
+      "...rr..rr...",
+    ],
+  },
+  {
+    name: "cerezas",
+    pixels: [
+      "........gg..",
+      ".......sggg.",
+      "......ss....",
+      ".....s.s....",
+      "....s...s...",
+      "..ss.....s..",
+      ".ccc....ccc.",
+      "cwccc..cwccc",
+      "ccccc..ccccc",
+      "ccccc..ccccc",
+      ".ccc....ccc.",
+      "............",
+    ],
+  },
+  {
+    name: "naranja",
+    pixels: [
+      "............",
+      ".....sggg...",
+      "...ooosoo...",
+      "..oooooooo..",
+      ".owwooooooo.",
+      ".owoooooooo.",
+      ".oooooooooo.",
+      ".oooooooooo.",
+      ".oooooooooo.",
+      "..oooooooo..",
+      "...oooooo...",
+      "............",
+    ],
+  },
+  {
+    name: "uvas",
+    pixels: [
+      "......s.....",
+      ".....s.ggg..",
+      "..pppsppp...",
+      ".pwppwppwpp.",
+      ".pppppppppp.",
+      "..pwppwppp..",
+      "..pppppppp..",
+      "...pwpppp...",
+      "...pppppp...",
+      "....pwpp....",
+      "....pppp....",
+      ".....pp.....",
+    ],
+  },
+  {
+    name: "limón",
+    pixels: [
+      "............",
+      "............",
+      "....yyyy....",
+      "..yyyyyyyy..",
+      ".ywwyyyyyyy.",
+      "yywyyyyyyyyy",
+      "yyyyyyyyyyyy",
+      ".yyyyyyyyyy.",
+      "..yyyyyyyy..",
+      "....yyyy....",
+      "............",
+      "............",
+    ],
+  },
+  {
+    name: "sandía",
+    pixels: [
+      "............",
+      "............",
+      "dmmmmmmmmmmd",
+      "dmmkmmmmkmmd",
+      "dmmmmmmmmmmd",
+      ".dmmmkmmkmd.",
+      ".dwmmmmmmwd.",
+      "..dwwmmwwd..",
+      "...ddwwdd...",
+      ".....dd.....",
+      "............",
+      "............",
+    ],
+  },
+];

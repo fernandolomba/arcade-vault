@@ -3,6 +3,7 @@ export interface GameStats {
   level: number;
   lives?: number; // ausente: la barra no muestra "Vidas"
   lines?: number; // ausente: la barra no muestra "Líneas"
+  length?: number; // ausente: la barra no muestra "Largo"
 }
 
 export type GameResult = "lost" | "won";
