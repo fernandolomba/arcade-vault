@@ -49,6 +49,7 @@ export function GamePlayer({ game }: { game: Game }) {
   const score = engine ? stats.score : simScore;
   const lives = engine ? stats.lives : 3;
   const lines = engine ? stats.lines : undefined;
+  const length = engine ? stats.length : undefined;
   const level = engine ? stats.level : 1 + Math.floor(simScore / 2500);
   const name = typedName ?? user?.name ?? "INVITADO";
   const saving = saveState === "saving";
@@ -110,10 +111,14 @@ export function GamePlayer({ game }: { game: Game }) {
     const onVisibilityChange = () => {
       if (document.hidden) setPaused(true);
     };
+    // Cambiar de ventana también pausa; al volver, la partida sigue en pausa.
+    const onBlur = () => setPaused(true);
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("blur", onBlur);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [hasEngine, over]);
@@ -160,6 +165,12 @@ export function GamePlayer({ game }: { game: Game }) {
             <div className="hud-stat lines">
               <div className="l">Líneas</div>
               <div className="v">{fmt(lines)}</div>
+            </div>
+          )}
+          {length !== undefined && (
+            <div className="hud-stat length">
+              <div className="l">Largo</div>
+              <div className="v">{fmt(length)}</div>
             </div>
           )}
           <div className="hud-stat level">

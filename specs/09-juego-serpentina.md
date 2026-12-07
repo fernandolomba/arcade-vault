@@ -1,6 +1,6 @@
 # SPEC 09 — Juego real: SERPENTINA (Snake)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04, SPEC 05, SPEC 06, SPEC 07, SPEC 08
 > **Fecha:** 2026-11-29
 > **Objetivo:** Portar `references/started-games/05-snake/` a TypeScript y hacerlo jugable en `/juegos/serpentina/jugar`, integrado con la plataforma.
@@ -206,54 +206,54 @@ Antes de empezar, leer en `node_modules/next/dist/docs/` las guías de Client Co
 
 **Juego**
 
-- [ ] Al entrar, la serpiente ya avanza hacia la derecha con 3 celdas, hay una fruta, 0 puntos, largo 3 y nivel 01.
-- [ ] No hay pantalla de inicio.
-- [ ] Las flechas y `W` `A` `S` `D` giran la serpiente.
-- [ ] Pedir la dirección contraria no hace nada.
-- [ ] Dos giros pulsados seguidos se aplican uno en cada paso.
-- [ ] Comer alarga 1 celda y suma `10 × nivel`.
+- [x] Al entrar, la serpiente ya avanza hacia la derecha con 3 celdas, hay una fruta, 0 puntos, largo 3 y nivel 01.
+- [x] No hay pantalla de inicio.
+- [x] Las flechas y `W` `A` `S` `D` giran la serpiente.
+- [x] Pedir la dirección contraria no hace nada.
+- [x] Dos giros pulsados seguidos se aplican uno en cada paso.
+- [x] Comer alarga 1 celda y suma `10 × nivel`.
 - [ ] La fruta nueva es de otro tipo y no aparece sobre la serpiente.
-- [ ] El nivel sube cada 5 frutas.
+- [x] El nivel sube cada 5 frutas.
 - [ ] Un paso dura 150 ms en el nivel 1, 142 ms en el nivel 2 y 70 ms desde el nivel 11.
 - [ ] Tocar un borde o el propio cuerpo termina la partida.
 - [ ] Entrar en la celda que deja la cola no termina la partida.
-- [ ] Llenar las 300 celdas gana la partida con 89.700 puntos.
+- [x] Llenar las 300 celdas gana la partida con 89.700 puntos.
 - [ ] Aparecen las 6 frutas y cada bocado se ve bajar por el cuerpo.
-- [ ] El navegador no pide `fruits.png` ni ninguna otra imagen para el juego.
+- [x] El navegador no pide `fruits.png` ni ninguna otra imagen para el juego.
 - [ ] La comparación con el original, con la misma semilla y los mismos giros, no muestra diferencias.
 
 **Plataforma**
 
-- [ ] La barra muestra Jugador, Puntuación, Largo y Nivel, sin Vidas ni Líneas, y el canvas no repite esos valores.
-- [ ] El puntaje solo cambia al comer.
+- [x] La barra muestra Jugador, Puntuación, Largo y Nivel, sin Vidas ni Líneas, y el canvas no repite esos valores.
+- [x] El puntaje solo cambia al comer.
 - [ ] Al chocar se ve la sacudida y después se abre "FIN DEL JUEGO" con la puntuación de la partida.
-- [ ] Al llenar el tablero se abre "¡COMPLETASTE EL JUEGO!" con 89.700.
-- [ ] FIN congela el juego y abre el modal con "FIN DEL JUEGO" y la puntuación del momento.
-- [ ] "GUARDAR PUNTUACIÓN" crea una fila en `scores` con `game_id` `serpentina`, tanto al perder como al ganar.
+- [x] Al llenar el tablero se abre "¡COMPLETASTE EL JUEGO!" con 89.700.
+- [x] FIN congela el juego y abre el modal con "FIN DEL JUEGO" y la puntuación del momento.
+- [x] "GUARDAR PUNTUACIÓN" crea una fila en `scores` con `game_id` `serpentina`, tanto al perder como al ganar.
 - [ ] La marca aparece en el salón, el detalle, la biblioteca y la home sin recargar.
-- [ ] "JUGAR DE NUEVO" inicia una partida limpia y el siguiente modal no arrastra la victoria.
-- [ ] PAUSA, `P` y `Escape` congelan y reanudan, y ocultar la pestaña pausa.
+- [x] "JUGAR DE NUEVO" inicia una partida limpia y el siguiente modal no arrastra la victoria.
+- [x] PAUSA, `P` y `Escape` congelan y reanudan, y ocultar la pestaña pausa.
 - [ ] Cambiar a otra ventana pausa `serpentina`, `rocas`, `caida` y `bloque-buster`.
-- [ ] Al volver a la ventana la partida sigue en pausa.
+- [x] Al volver a la ventana la partida sigue en pausa.
 - [ ] Cambiar de ventana no pausa la maqueta de `gloton`.
-- [ ] Al reanudar, la serpiente no salta ninguna celda.
-- [ ] En pausa ninguna tecla cambia la dirección.
+- [x] Al reanudar, la serpiente no salta ninguna celda.
+- [x] En pausa ninguna tecla cambia la dirección.
 - [ ] Las flechas y Espacio no desplazan la página al jugar y funcionan normal fuera.
-- [ ] En el campo de iniciales se puede escribir cualquier letra, incluidas P, W, A, S y D, y espacios.
+- [x] En el campo de iniciales se puede escribir cualquier letra, incluidas P, W, A, S y D, y espacios.
 - [ ] Tras salir y volver tres veces hay partida nueva, un solo bucle y la misma velocidad.
-- [ ] No quedan en `scores` puntuaciones de prueba con prefijo `QA`.
+- [x] No quedan en `scores` puntuaciones de prueba con prefijo `QA`.
 
 **Presentación y resto de la app**
 
-- [ ] El canvas llena la pantalla a 375, 768 y 1280 px, sin elementos fuera del ancho.
-- [ ] A 1280×800, sin desplazar la página, se ven la barra de la partida y la pantalla entera.
+- [x] El canvas llena la pantalla a 375, 768 y 1280 px, sin elementos fuera del ancho.
+- [x] A 1280×800, sin desplazar la página, se ven la barra de la partida y la pantalla entera.
 - [ ] La serpiente y la fruta se distinguen en las cuatro celdas de las esquinas.
-- [ ] La biblioteca y `/juegos/serpentina` muestran los textos nuevos.
-- [ ] `/juegos/serpentina` muestra la etiqueta "TECLADO".
-- [ ] Al emular un dispositivo táctil se ve "Gira con las flechas o con W, A, S y D."
+- [x] La biblioteca y `/juegos/serpentina` muestran los textos nuevos.
+- [x] `/juegos/serpentina` muestra la etiqueta "TECLADO".
+- [x] Al emular un dispositivo táctil se ve "Gira con las flechas o con W, A, S y D."
 - [ ] `rocas`, `caida` y `bloque-buster` conservan su barra y se juegan como antes.
 - [ ] La maqueta de `gloton` conserva el puntaje simulado, las 3 vidas, el modal y el guardado.
-- [ ] La consola no muestra errores ni warnings de React o de hidratación.
+- [x] La consola no muestra errores ni warnings de React o de hidratación.
 
 ---
 
