@@ -1,0 +1,1 @@
+- [Skins de rocas y convenciones](project_skins-rocas.md) — spec 10 en Borrador; paletas neon/retro a reutilizar en el catálogo
