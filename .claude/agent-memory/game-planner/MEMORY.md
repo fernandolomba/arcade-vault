@@ -1,0 +1,1 @@
+- [Sugerencias de juegos](sugerencias.md) — historial de recomendaciones; Serpentina hecha (PR #17), principal Ranaria; ronda 3 con 20 candidatos nuevos
