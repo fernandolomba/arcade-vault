@@ -13,7 +13,7 @@ import {
   W,
 } from "./entities";
 import { createInput } from "./input";
-import { ROCAS_PALETTE } from "./palette";
+import { DEFAULT_SKIN, isSkinId, ROCAS_SKINS } from "./palette";
 
 const POWERUP_DROP_CHANCE = 0.15;
 
@@ -23,11 +23,14 @@ const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 export const createRocasEngine: GameEngineFactory = (
   canvas,
   { onStats, onGameOver },
+  options,
 ) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("El canvas no admite un contexto 2D");
   const ctx: CanvasRenderingContext2D = context;
-  const palette = ROCAS_PALETTE;
+  const skinPalette = (skin?: string) =>
+    ROCAS_SKINS[isSkinId(skin) ? skin : DEFAULT_SKIN];
+  let palette = skinPalette(options?.skin);
 
   // Estado de la partida
   const ship = new Ship();
@@ -270,6 +273,11 @@ export const createRocasEngine: GameEngineFactory = (
       paused = false;
       lastTime = null; // el tiempo en pausa no cuenta
       frame = requestAnimationFrame(loop);
+    },
+    setSkin(skin) {
+      if (destroyed) return;
+      palette = skinPalette(skin);
+      draw(); // en pausa el bucle no redibuja
     },
     destroy() {
       if (destroyed) return;

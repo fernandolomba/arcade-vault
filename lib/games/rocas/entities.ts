@@ -102,7 +102,7 @@ export class Asteroid {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
     ctx.strokeStyle = palette.asteroid;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.5 * palette.lineWidth;
     ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(this.verts[0][0], this.verts[0][1]);
@@ -146,7 +146,7 @@ export class PowerUp {
     ctx.translate(this.x, this.y);
     ctx.rotate(Math.PI / 4);
     ctx.strokeStyle = palette.powerUp;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * palette.lineWidth;
     const r = this.radius * pulse;
     ctx.strokeRect(-r, -r, r * 2, r * 2);
     ctx.restore();
@@ -234,7 +234,7 @@ export class Ship {
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
     ctx.strokeStyle = palette.ship;
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.5 * palette.lineWidth;
     ctx.lineJoin = "round";
 
     // Silueta clásica: triángulo con muesca trasera
@@ -290,9 +290,11 @@ export class Particle {
 
   draw(ctx: CanvasRenderingContext2D, palette: RocasPalette) {
     ctx.save();
-    ctx.globalAlpha = Math.max(0, this.ttl / this.life);
+    ctx.globalAlpha = palette.fadeParticles
+      ? Math.max(0, this.ttl / this.life)
+      : 1;
     ctx.strokeStyle = palette.particle;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = palette.lineWidth;
     ctx.beginPath();
     ctx.moveTo(this.x, this.y);
     ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);

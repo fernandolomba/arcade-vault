@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type MouseEvent,
 } from "react";
 import { saveScore, type SaveScoreResult } from "@/app/actions/scores";
@@ -17,6 +18,32 @@ import { getGameDefinition } from "@/lib/games/registry";
 import { MAX_NAME_LENGTH, normalizePlayerName } from "@/lib/scores";
 
 const fmt = (n: number) => n.toLocaleString("es-ES");
+
+const skinKey = (gameId: string) => `arcade-vault:skin:${gameId}`;
+const skinListeners = new Set<() => void>();
+
+function subscribeSkin(listener: () => void) {
+  skinListeners.add(listener);
+  return () => void skinListeners.delete(listener);
+}
+
+// Valor ausente, corrupto o sin localStorage: null (se usa la skin por defecto).
+function readSkin(gameId: string): string | null {
+  try {
+    return localStorage.getItem(skinKey(gameId));
+  } catch {
+    return null;
+  }
+}
+
+function writeSkin(gameId: string, id: string) {
+  try {
+    localStorage.setItem(skinKey(gameId), id);
+  } catch {
+    // sin persistencia, la elección vale solo para esta visita
+  }
+  skinListeners.forEach((l) => l());
+}
 
 const INITIAL_STATS: GameStats = { score: 0, lives: 3, level: 1 };
 
@@ -33,6 +60,15 @@ export function GamePlayer({ game }: { game: Game }) {
   const definition = getGameDefinition(game.id); // constante por juego
   const engine = definition?.createEngine;
   const initialStats = definition?.initialStats ?? INITIAL_STATS;
+  const skins = definition?.skins;
+  // En el servidor y al hidratar vale la skin por defecto; después, la guardada.
+  const savedSkin = useSyncExternalStore(
+    subscribeSkin,
+    () => readSkin(game.id),
+    () => null,
+  );
+  const skin =
+    skins?.find((s) => s.id === savedSkin)?.id ?? definition?.defaultSkin;
   const [simScore, setSimScore] = useState(0);
   const [stats, setStats] = useState(initialStats);
   const [run, setRun] = useState(0); // cada partida monta un motor nuevo
@@ -68,6 +104,11 @@ export function GamePlayer({ game }: { game: Game }) {
     );
     return () => clearInterval(t);
   }, [engine, over, paused]);
+
+  const chooseSkin = (id: string, e: MouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.blur(); // Espacio y flechas vuelven al juego
+    writeSkin(game.id, id);
+  };
 
   const restart = () => {
     setSimScore(0);
@@ -206,6 +247,28 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       </div>
 
+      {skins && (
+        <div className="skin-picker" role="group" aria-label="Skin del juego">
+          <span className="skin-picker-label">SKIN</span>
+          {skins.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className="skin-option"
+              aria-pressed={skin === s.id}
+              onClick={(e) => chooseSkin(s.id, e)}
+            >
+              <span className="skin-swatches" aria-hidden="true">
+                {s.swatches.map((c, i) => (
+                  <span key={i} style={{ background: c }} />
+                ))}
+              </span>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {definition && (
         <p className="keyboard-notice">
           <strong>NECESITAS UN TECLADO</strong>
@@ -221,6 +284,7 @@ export function GamePlayer({ game }: { game: Game }) {
               createEngine={engine}
               // Al perder la última vida no se pausa: la explosión sigue.
               paused={paused || stopped}
+              skin={skin}
               label={`Partida de ${game.title}`}
               onStats={setStats}
               onGameOver={(_, result) => {
