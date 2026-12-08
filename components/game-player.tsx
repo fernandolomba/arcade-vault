@@ -12,6 +12,7 @@ import {
 import { saveScore, type SaveScoreResult } from "@/app/actions/scores";
 import { GameCanvas } from "@/components/game-canvas";
 import { useSession } from "@/components/session-provider";
+import { TouchControls } from "@/components/touch-controls";
 import type { Game } from "@/lib/games";
 import type { GameStats } from "@/lib/games/engine";
 import { getGameDefinition } from "@/lib/games/registry";
@@ -154,12 +155,19 @@ export function GamePlayer({ game }: { game: Game }) {
     };
     // Cambiar de ventana también pausa; al volver, la partida sigue en pausa.
     const onBlur = () => setPaused(true);
+    // Rotar el dispositivo cambia la proporción del canvas: se pausa también.
+    const portrait = window.matchMedia("(orientation: portrait)");
+    const onOrientation = () => setPaused(true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("blur", onBlur);
+    window.addEventListener("orientationchange", onOrientation);
+    portrait.addEventListener("change", onOrientation);
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("orientationchange", onOrientation);
+      portrait.removeEventListener("change", onOrientation);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [hasEngine, over]);
@@ -269,67 +277,75 @@ export function GamePlayer({ game }: { game: Game }) {
         </div>
       )}
 
-      {definition && (
+      {definition && !definition.touch && (
         <p className="keyboard-notice">
           <strong>NECESITAS UN TECLADO</strong>
           {definition.controls}
         </p>
       )}
 
-      <div className="crt">
-        <div className={"crt-screen" + (engine ? " has-engine" : "")}>
-          {engine ? (
-            <GameCanvas
-              key={run}
-              createEngine={engine}
-              // Al perder la última vida no se pausa: la explosión sigue.
-              paused={paused || stopped}
-              skin={skin}
-              label={`Partida de ${game.title}`}
-              onStats={setStats}
-              onGameOver={(_, result) => {
-                setWon(result === "won");
-                setOver(true);
-              }}
-            />
-          ) : (
-            <div className="game-arena">
-              <div className="grid-floor"></div>
-              <div className="enemy e1"></div>
-              <div className="enemy e2"></div>
-              <div className="enemy e3"></div>
-              <div className="player-ship"></div>
-            </div>
-          )}
-          {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
-              <div>
-                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
-                  EN PAUSA
-                </div>
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--ink-dim)",
-                    marginTop: 10,
-                    letterSpacing: "0.16em",
-                  }}
-                >
-                  PULSA REANUDAR PARA CONTINUAR
+      <div className="player-stage">
+        <div className="crt">
+          <div className={"crt-screen" + (engine ? " has-engine" : "")}>
+            {engine ? (
+              <GameCanvas
+                key={run}
+                createEngine={engine}
+                // Al perder la última vida no se pausa: la explosión sigue.
+                paused={paused || stopped}
+                skin={skin}
+                label={`Partida de ${game.title}`}
+                onStats={setStats}
+                onGameOver={(_, result) => {
+                  setWon(result === "won");
+                  setOver(true);
+                }}
+              />
+            ) : (
+              <div className="game-arena">
+                <div className="grid-floor"></div>
+                <div className="enemy e1"></div>
+                <div className="enemy e2"></div>
+                <div className="enemy e3"></div>
+                <div className="player-ship"></div>
+              </div>
+            )}
+            {paused && (
+              <div
+                className="crt-content"
+                style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+              >
+                <div>
+                  <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                    EN PAUSA
+                  </div>
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: 11,
+                      color: "var(--ink-dim)",
+                      marginTop: 10,
+                      letterSpacing: "0.16em",
+                    }}
+                  >
+                    PULSA REANUDAR PARA CONTINUAR
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+          <div className="crt-bottom">
+            <span className="led">SEÑAL OK</span>
+            <span>{game.title} · CRT-83 · 60 HZ</span>
+            <span>CARGA · 1MB</span>
+          </div>
         </div>
-        <div className="crt-bottom">
-          <span className="led">SEÑAL OK</span>
-          <span>{game.title} · CRT-83 · 60 HZ</span>
-          <span>CARGA · 1MB</span>
-        </div>
+        {definition?.touch && (
+          <TouchControls
+            layout={definition.touch}
+            active={!paused && !over && !stopped}
+          />
+        )}
       </div>
 
       {over && (
