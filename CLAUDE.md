@@ -49,3 +49,8 @@ Use the `/subir-juego` skill: it writes the spec (in Borrador) from the source i
 ## Skills
 
 Usa siempre /frontend-design para diseñar la interfaz de usuario.
+
+## Agents
+
+- `game-planner` (`.claude/agents/game-planner.md`): planifica y decide qué juego encaja mejor en Arcade Vault. Úsalo para elegir qué juego añadir a continuación, evaluar un juego candidato o priorizar el catálogo. Recuerda lo que ha sugerido antes para no repetirse.
+- `game-jam` (`.claude/agents/game-jam.md`): diseñador de game jam. Dado un tema, propone un juego con su spec completa en `specs/game-jam/<slug>/spec.md`. Un subagente no puede lanzar otros subagentes, así que la conversación principal lanza **2 instancias en paralelo** (en un solo mensaje, con enfoques distintos, p. ej. acción/reflejos vs. puzzle/estrategia) y luego presenta las dos propuestas para que el usuario elija. Para implementar la elegida, pasar por `/spec-impl`.
