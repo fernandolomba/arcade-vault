@@ -1,0 +1,1 @@
+- [Auditoría móvil 2026-12-08](project_auditoria-2026-12-08.md) — pantallas revisadas, problemas abiertos y spec 12 en Borrador
