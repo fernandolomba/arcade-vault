@@ -1,6 +1,6 @@
 # SPEC 14 — Controles táctiles para `frogger`
 
-> **Estado:** Borrador
+> **Estado:** Implementado.
 > **Depende de:** SPEC 11 (mando táctil), SPEC 12 (ajustes móviles y PWA), `specs/game-jam/frogger/01-frogger-core.md` (juego)
 > **Fecha:** 2026-12-09
 > **Objetivo:** Que `frogger` se pueda jugar en un móvil o tableta con el mismo mando en pantalla de los demás juegos con motor, sin tocar el motor.

@@ -93,6 +93,7 @@ const DEFINITIONS: Record<string, GameDefinition> = {
     createEngine: createFroggerEngine,
     initialStats: { score: 0, lives: 3, level: 1 },
     controls: "Salta de celda en celda con las flechas o con W, A, S y D.",
+    touch: { arrows: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"] },
     skins: FROGGER_SKIN_OPTIONS,
     defaultSkin: DEFAULT_SKIN,
   },
