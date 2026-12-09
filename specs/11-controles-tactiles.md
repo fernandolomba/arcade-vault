@@ -1,6 +1,6 @@
 # SPEC 11 — Controles táctiles para los juegos con motor
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 04 (rocas), SPEC 07 (caida), SPEC 08 (bloque-buster), SPEC 09 (serpentina), SPEC 10 (selector de skin y reproductor)
 > **Fecha:** 2026-12-08
 > **Objetivo:** Que `rocas`, `caida`, `bloque-buster` y `serpentina` se puedan jugar en un móvil o tableta sin teclado, con un mando en pantalla que emite las mismas teclas que ya leen los motores.
