@@ -893,6 +893,36 @@ a {
   filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
 }
 
+.cover-frogger {
+  background: linear-gradient(
+    180deg,
+    #0b2a12 0 18%,
+    #002a3a 18% 50%,
+    #0a0a18 50% 86%,
+    #0b2a12 86%
+  );
+}
+.cover-frogger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(245, 255, 0, 0.35) 0 22px,
+      transparent 22px 70px
+    )
+    0 62% / 100% 8px no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      rgba(160, 100, 40, 0.6) 0 40px,
+      transparent 40px 90px
+    )
+    0 30% / 100% 10px no-repeat,
+    radial-gradient(circle at 50% 90%, var(--green) 0 12px, transparent 13px);
+  filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
+}
+
 .cover-duelo {
   background: #0a0a18;
 }

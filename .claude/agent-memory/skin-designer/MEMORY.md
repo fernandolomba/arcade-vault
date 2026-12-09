@@ -1,1 +1,2 @@
-- [Skins de rocas y convenciones](project_skins-rocas.md) — spec 10 en Borrador; paletas neon/retro a reutilizar en el catálogo
+- [Skins de rocas y convenciones](project_skins-rocas.md) — spec 10 (implementada); paletas neon/retro a reutilizar en el catálogo
+- [Skins de frogger](project_skins-frogger.md) — spec 13 en Borrador; retro con 4 colores + fondo; infra de skins ya existe
