@@ -1,5 +1,6 @@
-export type SkinId = "clasico" | "neon" | "retro";
-export const DEFAULT_SKIN: SkinId = "clasico";
+import { DEFAULT_SKIN, isSkinId, type SkinId } from "../skins";
+
+export { DEFAULT_SKIN, isSkinId, type SkinId };
 
 export interface RocasPalette {
   background: string;
@@ -68,7 +69,3 @@ export const ROCAS_SKINS: Record<SkinId, RocasPalette> = {
   neon,
   retro,
 };
-
-export function isSkinId(value: unknown): value is SkinId {
-  return typeof value === "string" && Object.hasOwn(ROCAS_SKINS, value);
-}

@@ -1,6 +1,6 @@
 # SPEC 13 — Skins de FROGGER (clásico, neon, retro)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 10 (infraestructura de skins: `options.skin`, `setSkin`, selector y persistencia en `game-player`), `specs/game-jam/frogger/01-frogger-core.md` (juego frogger)
 > **Fecha:** 2026-12-09
 > **Objetivo:** Que `frogger` tenga 3 skins (`clasico`, `neon`, `retro`), con `clasico` por defecto, elegibles por el jugador y con la elección persistida.

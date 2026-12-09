@@ -2,9 +2,11 @@ import { createBloqueBusterEngine } from "./bloque-buster/engine";
 import { createCaidaEngine } from "./caida/engine";
 import type { GameEngineFactory, GameStats } from "./engine";
 import { createFroggerEngine } from "./frogger/engine";
+import { FROGGER_SKINS } from "./frogger/palette";
 import { createRocasEngine } from "./rocas/engine";
-import { DEFAULT_SKIN, ROCAS_SKINS, type SkinId } from "./rocas/palette";
+import { ROCAS_SKINS } from "./rocas/palette";
 import { createSerpentinaEngine } from "./serpentina/engine";
+import { DEFAULT_SKIN, SKIN_LABELS, type SkinId } from "./skins";
 
 export interface SkinOption {
   id: string;
@@ -43,12 +45,6 @@ export interface GameDefinition {
   defaultSkin?: string;
 }
 
-const SKIN_LABELS: Record<SkinId, string> = {
-  clasico: "Clásico",
-  neon: "Neon",
-  retro: "Retro",
-};
-
 const ROCAS_SKIN_OPTIONS: SkinOption[] = (
   Object.keys(ROCAS_SKINS) as SkinId[]
 ).map((id) => ({
@@ -58,6 +54,18 @@ const ROCAS_SKIN_OPTIONS: SkinOption[] = (
     ROCAS_SKINS[id].background,
     ROCAS_SKINS[id].ship,
     ROCAS_SKINS[id].asteroid,
+  ],
+}));
+
+const FROGGER_SKIN_OPTIONS: SkinOption[] = (
+  Object.keys(FROGGER_SKINS) as SkinId[]
+).map((id) => ({
+  id,
+  label: SKIN_LABELS[id],
+  swatches: [
+    FROGGER_SKINS[id].road,
+    FROGGER_SKINS[id].frog,
+    FROGGER_SKINS[id].cars[0],
   ],
 }));
 
@@ -85,6 +93,8 @@ const DEFINITIONS: Record<string, GameDefinition> = {
     createEngine: createFroggerEngine,
     initialStats: { score: 0, lives: 3, level: 1 },
     controls: "Salta de celda en celda con las flechas o con W, A, S y D.",
+    skins: FROGGER_SKIN_OPTIONS,
+    defaultSkin: DEFAULT_SKIN,
   },
   rocas: {
     createEngine: createRocasEngine,

@@ -1,7 +1,8 @@
 // Bucle y dibujo de FROGGER; las reglas están en state.ts.
 import type { GameEngineFactory, GameStats } from "../engine";
 import { createInput } from "./input";
-import { FROGGER_PALETTE } from "./palette";
+import { DEFAULT_SKIN, isSkinId } from "../skins";
+import { FROGGER_SKINS } from "./palette";
 import {
   CELL,
   COLS,
@@ -46,11 +47,14 @@ const ANGLES: Record<Direction, number> = {
 export const createFroggerEngine: GameEngineFactory = (
   canvas,
   { onStats, onGameOver },
+  options,
 ) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("El canvas no admite un contexto 2D");
   const ctx: CanvasRenderingContext2D = context;
-  const palette = FROGGER_PALETTE;
+  const skinPalette = (skin?: string) =>
+    FROGGER_SKINS[isSkinId(skin) ? skin : DEFAULT_SKIN];
+  let palette = skinPalette(options?.skin);
   const state = createState();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -71,6 +75,24 @@ export const createFroggerEngine: GameEngineFactory = (
 
   const rowY = (row: number) => row * CELL;
 
+  // shadowBlur va en píxeles reales: se escala con el tamaño del canvas.
+  function glow(color: string) {
+    if (!palette.glow) return;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = palette.glow * (canvas.width / WIDTH);
+  }
+  const unglow = () => {
+    ctx.shadowBlur = 0;
+  };
+  // Esquinas redondeadas, o rectas en las skins "blocky".
+  const roundedRect = (
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+  ) => ctx.roundRect(x, y, w, h, palette.blocky ? 0 : radius);
+
   function drawZones() {
     const band = (from: number, to: number, color: string) => {
       ctx.fillStyle = color;
@@ -84,7 +106,7 @@ export const createFroggerEngine: GameEngineFactory = (
 
     // ondas del río
     ctx.strokeStyle = palette.riverWave;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * palette.lineWidth;
     for (let row = ROW_RIVER_TOP; row <= ROW_RIVER_BOT; row++) {
       for (let x = (row % 2) * 30; x < BOARD_W; x += 90) {
         ctx.beginPath();
@@ -118,6 +140,7 @@ export const createFroggerEngine: GameEngineFactory = (
     ctx.scale(scale, scale);
     const body = dead ? palette.dead : palette.frog;
     const dark = dead ? palette.dead : palette.frogDark;
+    glow(body);
     // patas
     ctx.fillStyle = dark;
     for (const sx of [-1, 1]) {
@@ -151,8 +174,10 @@ export const createFroggerEngine: GameEngineFactory = (
       ctx.fillStyle = palette.mouth;
       ctx.fillRect(x, 4, MOUTH_WIDTH * CELL, CELL - 4);
       ctx.strokeStyle = palette.mouthEdge;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3 * palette.lineWidth;
+      glow(palette.mouthEdge);
       ctx.strokeRect(x + 1.5, 5.5, MOUTH_WIDTH * CELL - 3, CELL - 7);
+      unglow();
       if (state.mouths[i])
         frogShape(x + CELL, CELL / 2 + 2, "down", 0.9, false);
     }
@@ -162,7 +187,7 @@ export const createFroggerEngine: GameEngineFactory = (
     const w = entity.width * CELL - 8;
     ctx.fillStyle = palette.cars[entity.variant % palette.cars.length];
     ctx.beginPath();
-    ctx.roundRect(x + 4, y + 8, w, 24, 6);
+    roundedRect(x + 4, y + 8, w, 24, 6);
     ctx.fill();
     ctx.fillStyle = palette.carGlass;
     const glassX = dir === 1 ? x + 4 + w - 14 : x + 8;
@@ -183,7 +208,7 @@ export const createFroggerEngine: GameEngineFactory = (
     ctx.fillRect(boxX, y + 6, w - cab, 28);
     ctx.fillStyle = palette.truckCab;
     ctx.beginPath();
-    ctx.roundRect(cabX, y + 8, cab, 24, 5);
+    roundedRect(cabX, y + 8, cab, 24, 5);
     ctx.fill();
     ctx.fillStyle = palette.carGlass;
     ctx.fillRect(dir === 1 ? cabX + cab - 11 : cabX + 4, y + 12, 7, 16);
@@ -198,10 +223,10 @@ export const createFroggerEngine: GameEngineFactory = (
     const w = entity.width * CELL;
     ctx.fillStyle = palette.log;
     ctx.beginPath();
-    ctx.roundRect(x + 1, y + 6, w - 2, 28, 10);
+    roundedRect(x + 1, y + 6, w - 2, 28, 10);
     ctx.fill();
     ctx.strokeStyle = palette.logLine;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2 * palette.lineWidth;
     for (let lx = x + 14; lx < x + w - 10; lx += 22) {
       ctx.beginPath();
       ctx.moveTo(lx, y + 12);
@@ -216,15 +241,17 @@ export const createFroggerEngine: GameEngineFactory = (
       const cy = y + CELL / 2;
       if (entity.submerged) {
         ctx.strokeStyle = palette.turtleGhost;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2 * palette.lineWidth;
         ctx.beginPath();
         ctx.arc(cx, cy, 14, 0, Math.PI * 2);
         ctx.stroke();
         continue;
       }
       // a punto de sumergirse parpadea
-      if (entity.warning && Math.floor(state.clock / 120) % 2 === 0)
-        ctx.globalAlpha = 0.45;
+      const blinkOff =
+        entity.warning && Math.floor(state.clock / 120) % 2 === 0;
+      if (blinkOff && !palette.softAlpha) continue;
+      if (blinkOff) ctx.globalAlpha = 0.45;
       ctx.fillStyle = palette.turtle;
       ctx.beginPath();
       ctx.arc(cx, cy, 16, 0, Math.PI * 2);
@@ -234,7 +261,7 @@ export const createFroggerEngine: GameEngineFactory = (
       ctx.arc(cx, cy, 10, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = palette.turtle;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * palette.lineWidth;
       ctx.beginPath();
       ctx.moveTo(cx - 10, cy);
       ctx.lineTo(cx + 10, cy);
@@ -250,10 +277,20 @@ export const createFroggerEngine: GameEngineFactory = (
     for (const entity of lane.entities) {
       const x = entity.col * CELL;
       if (x > BOARD_W || x + entity.width * CELL < 0) continue;
-      if (entity.type === "car") drawCar(entity, x, y, lane.dir);
-      else if (entity.type === "truck") drawTruck(entity, x, y, lane.dir);
-      else if (entity.type === "log") drawLog(entity, x, y);
-      else drawTurtle(entity, x, y);
+      if (entity.type === "car") {
+        glow(palette.cars[entity.variant % palette.cars.length]);
+        drawCar(entity, x, y, lane.dir);
+      } else if (entity.type === "truck") {
+        glow(palette.truckCab);
+        drawTruck(entity, x, y, lane.dir);
+      } else if (entity.type === "log") {
+        glow(palette.log);
+        drawLog(entity, x, y);
+      } else {
+        glow(palette.turtle);
+        drawTurtle(entity, x, y);
+      }
+      unglow();
     }
   }
 
@@ -274,13 +311,16 @@ export const createFroggerEngine: GameEngineFactory = (
 
   function drawHud() {
     const ratio = Math.max(0, state.time / roundMs(state.level));
-    ctx.fillStyle =
+    const barColor =
       ratio > 0.5
         ? palette.timeOk
         : ratio > 0.25
           ? palette.timeWarn
           : palette.timeLow;
+    ctx.fillStyle = barColor;
+    glow(barColor);
     ctx.fillRect(0, 0, BOARD_W * ratio, TIME_BAR_HEIGHT);
+    unglow();
 
     ctx.fillStyle = palette.hud;
     ctx.font = "bold 14px monospace";
@@ -377,6 +417,11 @@ export const createFroggerEngine: GameEngineFactory = (
       if (state.outcome === "lost") return;
       lastTime = null; // el tiempo en pausa no cuenta
       frame = requestAnimationFrame(loop);
+    },
+    setSkin(skin) {
+      if (destroyed) return;
+      palette = skinPalette(skin);
+      draw(); // en pausa el bucle no redibuja
     },
     destroy() {
       if (destroyed) return;
