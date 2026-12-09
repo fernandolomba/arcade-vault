@@ -1,6 +1,7 @@
 import { createBloqueBusterEngine } from "./bloque-buster/engine";
 import { createCaidaEngine } from "./caida/engine";
 import type { GameEngineFactory, GameStats } from "./engine";
+import { createFroggerEngine } from "./frogger/engine";
 import { createRocasEngine } from "./rocas/engine";
 import { DEFAULT_SKIN, ROCAS_SKINS, type SkinId } from "./rocas/palette";
 import { createSerpentinaEngine } from "./serpentina/engine";
@@ -79,6 +80,11 @@ const DEFINITIONS: Record<string, GameDefinition> = {
       a: { code: "Space", label: "A", ariaLabel: "Soltar la pieza" },
       b: { code: "KeyX", label: "B", ariaLabel: "Girar la pieza" },
     },
+  },
+  frogger: {
+    createEngine: createFroggerEngine,
+    initialStats: { score: 0, lives: 3, level: 1 },
+    controls: "Salta de celda en celda con las flechas o con W, A, S y D.",
   },
   rocas: {
     createEngine: createRocasEngine,
