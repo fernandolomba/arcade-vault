@@ -1,6 +1,6 @@
 # Catálogo de juegos
 
-Copia local de la tabla `public.games` de Supabase. Si hay dudas, manda Supabase.
+Copia local de la tabla `public.games` de Supabase. Si hay dudas, manda Supabase. Los juegos sin motor en `lib/games/registry.ts` se muestran como maqueta.
 
 | id              | Título        | Categoría | Color   | Descripción                                             |
 | --------------- | ------------- | --------- | ------- | ------------------------------------------------------- |

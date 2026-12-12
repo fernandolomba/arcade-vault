@@ -1,6 +1,6 @@
 # Cómo se conecta un juego a Arcade Vault
 
-Resumen de las specs 04 a 08. Los ficheros del proyecto mandan sobre este documento.
+Resumen de las specs de juegos, skins y táctil. Los ficheros del proyecto mandan sobre este documento.
 
 ## Contenido
 
@@ -18,9 +18,11 @@ Resumen de las specs 04 a 08. Los ficheros del proyecto mandan sobre este docume
 | Pieza | Ruta | Qué cambia con un juego nuevo |
 | --- | --- | --- |
 | Contrato | `lib/games/engine.ts` | Solo si hay un hueco |
-| Registro | `lib/games/registry.ts` | Definición del juego: motor, valores iniciales y texto de controles |
+| Registro | `lib/games/registry.ts` | Definición del juego: motor, valores iniciales, texto de controles, mando táctil y skins |
 | Motor | `lib/games/<id>/` | Nuevo. Modelos: ver más abajo |
 | Canvas | `components/game-canvas.tsx` | Normalmente nada |
+| Skins | `lib/games/skins.ts` | Nada: ids y etiquetas comunes |
+| Táctil | `lib/games/touch-keys.ts`, `components/touch-controls.tsx` | Nada: el juego solo declara `touch` |
 | Reproductor | `components/game-player.tsx` | Solo si hay un hueco |
 | Detalle | `app/juegos/[id]/page.tsx` | Etiqueta de controles, si el juego no es de teclado |
 | Estilos | `app/globals.css` | Portada `cover-*` y estilos nuevos |
@@ -39,13 +41,13 @@ Tres modelos; conviene partir del que más se parezca al juego nuevo:
 | Final | Sigue una animación tras el final | El bucle se detiene y queda un fotograma | Se detiene el bucle; se puede perder o ganar |
 | Barra | Puntos, vidas, nivel | Puntos, líneas, nivel | Puntos, vidas, nivel |
 
-Separar las reglas del dibujo, como `bloque-buster`, permite compararlas con el original aunque el port dibuje otra cosa.
+Separar las reglas del dibujo, como `bloque-buster`, permite compararlas con el original aunque el port dibuje otra cosa. `serpentina` y `frogger` también tienen `state.ts`.
 
 ## 2. Contrato del motor
 
-Leer `lib/games/engine.ts` y `lib/games/registry.ts`. Hoy: una fábrica `(canvas, { onStats, onGameOver }) => { pause, resume, destroy }`, y la partida arranca al crearla.
+Leer `lib/games/engine.ts` y `lib/games/registry.ts`. Hoy: una fábrica `(canvas, { onStats, onGameOver }, options?) => { pause, resume, setSkin?, destroy }`, y la partida arranca al crearla. `options.skin` es el id de skin (uno desconocido usa la de por defecto) y `setSkin` la cambia en caliente.
 
-`GameStats` es `{ score, level, lives?, lines? }`. El registro guarda por juego una `GameDefinition` con `createEngine`, `initialStats` y `controls`, y se consulta con `getGameDefinition(id)`. Las definiciones son constantes del módulo: crearlas en cada render reiniciaría el motor. `initialStats` declara los mismos contadores que enviará `onStats`.
+`GameStats` es `{ score, level, lives?, lines?, length? }`. El registro guarda por juego una `GameDefinition` con `createEngine`, `initialStats`, `controls`, `touch?`, `skins?` y `defaultSkin?`, y se consulta con `getGameDefinition(id)`. Las definiciones (y sus `skins`) son constantes del módulo: crearlas en cada render reiniciaría el motor. `initialStats` declara los mismos contadores que enviará `onStats`.
 
 Reglas que el motor debe cumplir:
 
@@ -68,9 +70,10 @@ Reglas que el motor debe cumplir:
 
 No se reimplementa en el motor:
 
-- Barra con jugador, puntuación y nivel, más vidas y líneas solo si el juego las declara.
-- Aviso de teclado en táctiles, con el texto `controls` del registro.
-- Etiqueta "TECLADO" en el detalle de todo juego registrado.
+- Barra con jugador, puntuación y nivel, más vidas, líneas y largo solo si el juego los declara.
+- Mando táctil (D-pad y botones A y B) según `touch`; emite `keydown` / `keyup` sintéticos, así que el motor solo atiende el teclado. Sin `touch`, aviso de teclado con el texto `controls`.
+- Selector de skin, si el juego declara `skins`, guardado en `localStorage`.
+- Etiqueta "TECLADO / TÁCTIL" en el detalle (hoy fija para todos).
 - Pantalla 4:3 ajustada al alto de la ventana (`.crt:has(.has-engine)` en `app/globals.css`).
 - Pausa con el botón, con `P` o `Escape` y automática al ocultar la pestaña.
 - Botón FIN y modal de final: "FIN DEL JUEGO", o "¡COMPLETASTE EL JUEGO!" si el motor avisa de `"won"`. El botón FIN siempre muestra el primero. Al terminar la partida sola, el motor no se pausa y la animación final sigue.
@@ -103,10 +106,10 @@ Automáticas para cualquier juego del catálogo: `app/actions/scores.ts`, `lib/s
 
 | Hueco | Estado al escribir esto (comprobar) |
 | --- | --- |
-| Barra | `score` y `level` son obligatorios; `lives` y `lines`, opcionales. Otro contador (tiempo, longitud, récord) o un juego sin niveles necesita ampliar el contrato y el reproductor. No hay contadores genéricos |
+| Barra | `score` y `level` son obligatorios; `lives`, `lines` y `length`, opcionales. Otro contador (tiempo, récord) o un juego sin niveles necesita ampliar el contrato y el reproductor. No hay contadores genéricos |
 | Teclado | Cada juego tiene su `input.ts`. Comprobar qué teclas usa y si actúa por pulsación (con la **repetición al mantener**, de la que dependen muchos originales) o por tecla mantenida |
 | Teclas reservadas | `P` y `Escape` son de la plataforma; el motor no las usa |
-| Ratón o táctil | Sin soporte. El detalle marca "TECLADO" a todo juego con motor y el aviso táctil dice que hace falta teclado. En la spec 08 se quitó el ratón |
+| Ratón o táctil | Táctil: declarar en `touch` las flechas y botones usados. Más de dos acciones o gestos no caben. Ratón sin soporte |
 | Assets | Sin soporte. Irían en `public/games/<id>/`, con carga antes de arrancar y qué mostrar mientras tanto o si fallan. En la spec 08 se sustituyeron los sprites por dibujo neón en el canvas |
 | Origen de los assets | Si proceden de terceros (por ejemplo, extraídos de un juego ajeno), avisar y preguntar si hay permiso para publicarlos |
 | Sonido | Sin soporte. Decidir silencio, bloqueo de reproducción automática y comportamiento en pausa y al salir. En la spec 08 se quitó |
